@@ -1278,7 +1278,7 @@ mark { background: #ffe08a; color: #2b1a00; padding: 0 2px; border-radius: 2px; 
       <button class="btn primary" id="bugCopy" type="button">Отправить</button>
       <button class="btn" id="bugDownload" type="button">Скачать .txt</button>
     </div>
-    <p class="hint" id="bugNote">Отчёт соберётся здесь же: текст ошибки плюс страница, открытый инструмент, браузер и время. Ничего не отправляется автоматически — скопируйте его в письмо или мессенджер.</p>
+    <p class="hint" id="bugNote">Отчёт соберётся здесь же: текст ошибки плюс страница, открытый инструмент, браузер и время. Он уйдёт только после нажатия кнопки — без вашего клика ничего не отправляется.</p>
   </div>
 </div>
 
@@ -37542,6 +37542,12 @@ var qrcode = function() {
 
   const BUG_KEY = "tools.bugreports";
 
+  // Куда отправлять баг-репорты. Пусто — кнопка «Отправить» просто копирует текст.
+  // Укажите URL вашего Cloudflare Worker (или другого приёмника), например:
+  // const REPORT_ENDPOINT = "https://yarikstrum-reports.example.workers.dev";
+  const REPORT_ENDPOINT = "";
+  if (bugCopy && !REPORT_ENDPOINT) bugCopy.textContent = "Скопировать отчёт";
+
   function loadBugReports() {
     const raw = storeGet(BUG_KEY);
     if (!raw) return [];
@@ -37617,6 +37623,27 @@ var qrcode = function() {
     return lines.join("\n");
   }
 
+  function sendReport(entry, reportText) {
+    if (!REPORT_ENDPOINT) return Promise.resolve(null);
+    return fetch(REPORT_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: entry.text,
+        steps: entry.steps,
+        contact: entry.contact,
+        tool: entry.tool,
+        when: entry.when,
+        page: location.pathname.split("/").pop() || "index.html",
+        screen: window.innerWidth + "x" + window.innerHeight,
+        theme: document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light",
+        ua: navigator.userAgent,
+        report: reportText
+      }),
+      keepalive: true
+    }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+
   function reportReady() {
     if (bugText.value.trim()) return true;
     bugNote.textContent = "Опишите, что случилось, — иначе отчёт будет пустым.";
@@ -37650,23 +37677,37 @@ var qrcode = function() {
   if (bugCopy) bugCopy.addEventListener("click", function () {
     if (!reportReady()) return;
     const text = buildReport();
+    const entry = makeBugEntry();
     const saved = loadBugReports();
-    saved.unshift(makeBugEntry());
+    saved.unshift(entry);
     saveBugReports(saved);
     const total = Math.min(saved.length, 200);
-    const done = function (ok) {
-      bugNote.textContent = ok
+    const copyDone = function (ok, prefix) {
+      bugNote.textContent = (prefix || "") + (ok
         ? "Заявка сохранена (" + total + " в журнале). Отчёт скопирован — вставьте его в письмо или мессенджер."
-        : "Заявка сохранена (" + total + " в журнале). Скопировать не удалось — нажмите «Скачать .txt».";
+        : "Заявка сохранена (" + total + " в журнале). Скопировать не удалось — нажмите «Скачать .txt».");
       if (ok && window.TK && window.TK.toast) {
         window.TK.toast("Скопирован отчёт: «" + window.TK.preview(text) + "» · " + text.length + " симв.");
       }
     };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
-    } else {
-      done(fallbackCopy(text));
-    }
+    const copyOut = function (prefix) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { copyDone(true, prefix); }, function () { copyDone(fallbackCopy(text), prefix); });
+      } else {
+        copyDone(fallbackCopy(text), prefix);
+      }
+    };
+    if (!REPORT_ENDPOINT) { copyOut(""); return; }
+    bugNote.textContent = "Отправляю…";
+    sendReport(entry, text).then(function (ok) {
+      if (ok) {
+        bugNote.textContent = "Отправлено. Спасибо! Заявка сохранена (" + total + " в журнале).";
+        if (window.TK && window.TK.toast) window.TK.toast("Отчёт отправлен");
+        bugText.value = ""; bugSteps.value = ""; bugContact.value = "";
+      } else {
+        copyOut("Отправить не удалось (нет сети или сервис недоступен). ");
+      }
+    });
   });
 
   if (bugDownload) bugDownload.addEventListener("click", function () {
