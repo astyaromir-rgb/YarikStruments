@@ -19780,6 +19780,59 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
 <script>(function () {
   "use strict";
   const G = window.GEN;
+  const N = window.TK.nf;
+
+  G.calc("math", [
+    ["k-log-deep", "Логарифм: подробный расчёт", "Значение, основание и проверка степени",
+      [["x", "Число x", "1000"],
+       ["b", "Основание b", "10"]],
+      function (v) {
+        const x = +v.x, b = +v.b;
+        if (!(x > 0)) throw new Error("Число должно быть больше нуля");
+        if (!(b > 0)) throw new Error("Основание должно быть больше нуля");
+        if (b === 1) throw new Error("Основание не может быть равно 1");
+        const lnx = Math.log(x), lnb = Math.log(b);
+        const y = lnx / lnb;
+        const back = Math.pow(b, y);
+        return {
+          big: "log" + N(b, 6) + " " + N(x, 6) + " = " + N(y, 6),
+          rows: [
+            ["Как степень", N(b, 4) + "^" + N(y, 6) + " = " + N(back, 6)],
+            ["Натуральный ln x", N(lnx, 6)],
+            ["Десятичный lg x", N(Math.log10(x), 6)],
+            ["Двоичный log₂ x", N(Math.log2(x), 6)],
+            ["Переход", "ln x / ln b = " + N(lnx, 4) + " / " + N(lnb, 4)]
+          ],
+          hint: "Ограничения: x > 0, b > 0, b ≠ 1. Для b = 10 это десятичный логарифм, для b = e — натуральный."
+        };
+      },
+      "логарифм log основание степень подробно свойства"],
+
+    ["k-log-solve", "Логарифм: решить log b (x) = c", "Найти x по логарифму",
+      [["b", "Основание b", "2"],
+       ["c", "Значение логарифма c", "10"]],
+      function (v) {
+        const b = +v.b, c = +v.c;
+        if (!(b > 0)) throw new Error("Основание должно быть больше нуля");
+        if (b === 1) throw new Error("Основание не может быть равно 1");
+        const x = Math.pow(b, c);
+        if (!isFinite(x)) throw new Error("Слишком большое значение — результат не помещается в число");
+        return {
+          big: "x = " + N(x, 6),
+          rows: [
+            ["Проверка", "log " + N(b, 4) + " (" + N(x, 6) + ") = " + N(Math.log(x) / Math.log(b), 6)],
+            ["Степень", N(b, 4) + "^" + N(c, 4)],
+            ["ln x", N(Math.log(x), 6)]
+          ],
+          hint: "По определению логарифма x = b^c. Если c = 0, то x = 1 при любом допустимом основании."
+        };
+      },
+      "логарифм уравнение решить найти x основание степень"]
+  ]);
+})();</script>
+<script>(function () {
+  "use strict";
+  const G = window.GEN;
   const U = function (id, label, short, factor) {
     return {
       id: id, label: label, short: short,
