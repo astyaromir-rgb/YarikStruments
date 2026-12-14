@@ -6658,6 +6658,12 @@ mark { background: #ffe08a; color: #2b1a00; padding: 0 2px; border-radius: 2px; 
     });
   }
 
+  function calcK(cat, rows) {
+    calc(cat, rows.map(function (r) {
+      return [r[0], r[1], r[2], r[3], r[4], "", r[5]];
+    }));
+  }
+
   function text(rows) {
     rows.forEach(function (row) {
       const id = row[0], title = row[1], desc = row[2], fn = row[3];
@@ -6720,7 +6726,7 @@ mark { background: #ffe08a; color: #2b1a00; padding: 0 2px; border-radius: 2px; 
     });
   }
 
-  window.GEN = { calc: calc, text: text, unit: unit };
+  window.GEN = { calc: calc, calcK: calcK, text: text, unit: unit };
 })();
 </script>
   <script>(function () {
@@ -16171,7 +16177,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "кбжу калории белки жиры углеводы " + x[0]]);
   });
 
-  G.calc("health", rows);
+  G.calcK("health", rows);
 })();
 </script>
 <script>(function () {
@@ -16301,7 +16307,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "вес граммы стакан ложка " + x[0]]);
   });
 
-  G.calc("kitchen", rows);
+  G.calcK("kitchen", rows);
 })();
 </script>
 <script>(function () {
@@ -16365,7 +16371,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "срок службы износ " + x[0]]);
   });
 
-  G.calc("everyday", rows);
+  G.calcK("everyday", rows);
 })();
 </script>
 <script>(function () {
@@ -16433,7 +16439,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "порция граммы " + x[0]]);
   });
 
-  G.calc("kitchen", rows);
+  G.calcK("kitchen", rows);
 })();
 </script>
 <script>(function () {
@@ -16496,7 +16502,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "калории расход активность " + x[0]]);
   });
 
-  G.calc("health", rows);
+  G.calcK("health", rows);
 })();
 </script>
 <script>(function () {
@@ -16558,7 +16564,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "плотность вес объём " + x[0]]);
   });
 
-  G.calc("build", rows);
+  G.calcK("build", rows);
 })();
 </script>
 <script>(function () {
@@ -16619,7 +16625,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "вес штука количество " + x[0]]);
   });
 
-  G.calc("kitchen", rows);
+  G.calcK("kitchen", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -16854,7 +16860,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "владение стоимость километр авто " + x[0]]);
   });
 
-  G.calc("auto", rows);
+  G.calcK("auto", rows);
 })();
 </script>
 <script>(function () {
@@ -17022,7 +17028,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "рассада посев срок " + x[0]]);
   });
 
-  G.calc("garden", rows);
+  G.calcK("garden", rows);
 })();
 </script>
 <script>(function () {
@@ -17182,7 +17188,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "замена ингредиент заменитель " + x[0]]);
   });
 
-  G.calc("kitchen", rows);
+  G.calcK("kitchen", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -17345,7 +17351,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "сон режим сколько спать " + x[0]]);
   });
 
-  G.calc("health", rows);
+  G.calcK("health", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -17510,7 +17516,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "размер одежда обувь таблица " + x[0] + " " + x[1]]);
   });
 
-  G.calc("everyday", rows);
+  G.calcK("everyday", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -17619,7 +17625,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
     });
   });
 
-  G.calc("build", rows);
+  G.calcK("build", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -17781,7 +17787,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "пособие выплата соцподдержка " + x[0]]);
   });
 
-  G.calc("money", rows);
+  G.calcK("money", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -18075,7 +18081,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "специи приправа блюдо " + x[0]]);
   });
 
-  G.calc("kitchen", rows);
+  G.calcK("kitchen", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -18220,7 +18226,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "бюджет расходы доля доход статья " + x[0]]);
   });
 
-  G.calc("everyday", rows);
+  G.calcK("everyday", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -18365,7 +18371,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "хранение урожай овощи срок " + x[0]]);
   });
 
-  G.calc("garden", rows);
+  G.calcK("garden", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -18527,7 +18533,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "калории блюдо энергия порция " + x[0]]);
   });
 
-  G.calc("health", rows);
+  G.calcK("health", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -18709,7 +18715,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "краска расход покраска литры " + x[0]]);
   });
 
-  G.calc("build", rows);
+  G.calcK("build", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -18842,7 +18848,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "запекание время масса духовка " + x[0]]);
   });
 
-  G.calc("kitchen", rows);
+  G.calcK("kitchen", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -18971,7 +18977,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "прицеп буксировка масса " + x[0]]);
   });
 
-  G.calc("auto", rows);
+  G.calcK("auto", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -19142,7 +19148,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
     },
     "морковь витамин шутка"]);
 
-  G.calc("everyday", rows);
+  G.calcK("everyday", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -19269,7 +19275,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "экзамен егэ огэ баллы проходной " + x[0]]);
   });
 
-  G.calc("study", rows);
+  G.calcK("study", rows);
 })();</script>
 <script>(function () {
   "use strict";
@@ -19371,9 +19377,9 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "физика формула " + x[1]]);
   });
 
-  G.calc("money", rows.slice(0, 16));
-  G.calc("time", rows.slice(16, 31));
-  G.calc("physics", rows.slice(31));
+  G.calcK("money", rows.slice(0, 16));
+  G.calcK("time", rows.slice(16, 31));
+  G.calcK("physics", rows.slice(31));
 })();
 </script>
 <script>(function () {
@@ -19540,9 +19546,9 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "погода одежда надеть " + x[0]]);
   });
 
-  G.calc("math", rows.slice(0, 23));
-  G.calc("kitchen", rows.slice(23, 65));
-  G.calc("everyday", rows.slice(65));
+  G.calcK("math", rows.slice(0, 23));
+  G.calcK("kitchen", rows.slice(23, 65));
+  G.calcK("everyday", rows.slice(65));
 })();</script>
 <script>(function () {
   "use strict";
@@ -19642,9 +19648,9 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       "дедлайн выходить буфер время " + x[0]]);
   });
 
-  G.calc("garden", rows.slice(0, 14));
-  G.calc("study", rows.slice(14, 30));
-  G.calc("time", rows.slice(30));
+  G.calcK("garden", rows.slice(0, 14));
+  G.calcK("study", rows.slice(14, 30));
+  G.calcK("time", rows.slice(30));
 })();</script>
 <script>(function () {
   "use strict";
@@ -19737,7 +19743,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
     return sum * h / 3;
   }
 
-  G.calc("math", [
+  G.calcK("math", [
     ["k-int", "Интеграл: численно", "Определённый интеграл функции на отрезке",
       [["f", "Подынтегральная функция", "x*x", "text"],
        ["a", "Нижний предел a", "0"],
@@ -19782,7 +19788,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
   const G = window.GEN;
   const N = window.TK.nf;
 
-  G.calc("math", [
+  G.calcK("math", [
     ["k-log-deep", "Логарифм: подробный расчёт", "Значение, основание и проверка степени",
       [["x", "Число x", "1000"],
        ["b", "Основание b", "10"]],
@@ -19828,6 +19834,79 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
         };
       },
       "логарифм уравнение решить найти x основание степень"]
+  ]);
+})();</script>
+<script>(function () {
+  "use strict";
+  const G = window.GEN;
+  const N = window.TK.nf;
+
+  G.calcK("kitchen", [
+    ["k-round-pan", "Форма круглая: пересчёт рецепта", "Диаметр и высота формы",
+      [["d1", "Диаметр формы в рецепте, см", "20"],
+       ["d2", "Диаметр вашей формы, см", "26"],
+       ["h1", "Высота формы в рецепте, см", "6"],
+       ["h2", "Высота вашей формы, см", "7"]],
+      function (v) {
+        if (!(v.d1 > 0 && v.d2 > 0 && v.h1 > 0 && v.h2 > 0)) throw new Error("Все размеры должны быть больше нуля");
+        const s1 = Math.PI * v.d1 * v.d1 / 4, s2 = Math.PI * v.d2 * v.d2 / 4;
+        const areaK = s2 / s1;
+        const volK = areaK * (v.h2 / v.h1);
+        const timePct = Math.round((Math.sqrt(volK) - 1) * 100);
+        return {
+          big: "×" + N(volK, 2),
+          rows: [
+            ["По площади (та же высота)", "×" + N(areaK, 2)],
+            ["По объёму (с высотой)", "×" + N(volK, 2)],
+            ["Площадь дна", N(s1, 0) + " → " + N(s2, 0) + " см²"],
+            ["Время выпечки", volK > 1.15 ? "дольше примерно на " + timePct + "%" : volK < 0.85 ? "меньше примерно на " + Math.abs(timePct) + "%" : "как в рецепте"],
+            ["Температура", "не меняйте"]
+          ],
+          hint: "Умножьте все продукты на коэффициент объёма. Проверьте готовность за 5–10 минут до конца, если форма шире или ниже."
+        };
+      },
+      "форма круглая диаметр выпечка торт пирог пересчёт рецепта baking pan"],
+
+    ["k-round-square", "Форма круглая ↔ квадратная", "Сравнение площадей",
+      [["d", "Диаметр круглой формы, см", "24"],
+       ["a", "Сторона квадратной формы, см", "20"]],
+      function (v) {
+        if (!(v.d > 0 && v.a > 0)) throw new Error("Размеры больше нуля");
+        const sc = Math.PI * v.d * v.d / 4, sq = v.a * v.a;
+        const k = sc / sq;
+        return {
+          big: "×" + N(k, 2),
+          rows: [
+            ["Круглая", N(sc, 0) + " см²"],
+            ["Квадратная", N(sq, 0) + " см²"],
+            ["Квадрат по площади равен кругу", "сторона " + N(Math.sqrt(sc), 1) + " см"],
+            ["Круг по площади равен квадрату", "диаметр " + N(2 * Math.sqrt(sq / Math.PI), 1) + " см"]
+          ],
+          hint: "Коэффициент — во сколько раз изменить продукты. Если форма одинаковая по высоте, этого достаточно."
+        };
+      },
+      "форма круглая квадратная пересчёт площадь выпечка торт пирог"]
+  ]);
+
+  G.calcK("everyday", [
+    ["k-insole-size", "Размер обуви по стельке", "Длина стельки в сантиметрах",
+      [["cm", "Длина стельки, см", "27.5"]],
+      function (v) {
+        if (!(v.cm > 10 && v.cm < 40)) throw new Error("Длина стельки должна быть от 10 до 40 см");
+        const ru = Math.round((v.cm - 0.5) * 1.5 + 1);
+        return {
+          big: "RU " + ru,
+          rows: [
+            ["EU", N(ru, 0)],
+            ["US мужской", N(ru - 33, 1)],
+            ["US женский", N(ru - 31, 1)],
+            ["UK мужской", N(ru - 34, 1)],
+            ["Стопа", "≈ " + N(v.cm - 0.7, 1) + " см"]
+          ],
+          hint: "Ориентир: у разных брендов колодка и полнота отличаются. Если между размерами — берите больший; для детей измеряйте стельку по факту."
+        };
+      },
+      "размер обуви стелька длина сантиметры подобрать shoes size insole"]
   ]);
 })();</script>
 <script>(function () {
@@ -37127,6 +37206,31 @@ var qrcode = function() {
     ["файл", "file"],
     ["игра", "game"],
     ["преобразовать", "convert transform"]
+,
+    ["выпечка", "baking"], ["форма", "pan form"], ["тесто", "dough"], ["дрожжи", "yeast"],
+    ["обувь", "shoes footwear"], ["размер", "size"], ["стелька", "insole"],
+    ["логарифм", "log logarithm"], ["интеграл", "integral"], ["дробь", "fraction"], ["уравнение", "equation"],
+    ["корень", "root sqrt"], ["степень", "power exponent"], ["матрица", "matrix"],
+    ["витамин", "vitamin"], ["минерал", "mineral"], ["специи", "spices"], ["мясо", "meat"],
+    ["рыба", "fish"], ["овощи", "vegetables"], ["фрукты", "fruit"], ["мука", "flour"],
+    ["сад", "garden"], ["огород", "garden"], ["посадка", "planting"], ["полив", "watering"],
+    ["урожай", "harvest"], ["удобрение", "fertilizer"], ["рассада", "seedlings"], ["растение", "plant"],
+    ["шины", "tires tyres"], ["масло", "oil"], ["тормоз", "brake"], ["двигатель", "engine"],
+    ["аккумулятор", "battery"], ["кофе", "coffee"], ["чай", "tea"], ["алкоголь", "alcohol"],
+    ["сахар", "sugar"], ["соль", "salt"], ["свет", "light"], ["электричество", "electricity"],
+    ["кабель", "cable wire"], ["труба", "pipe"], ["кровля", "roof"], ["бетон", "concrete"],
+    ["кирпич", "brick"], ["утепление", "insulation"], ["окно", "window"], ["дверь", "door"],
+    ["ипотека", "mortgage"], ["пенсия", "pension"], ["пособие", "benefit"], ["зарплата", "salary"],
+    ["экзамен", "exam"], ["егэ", "ege exam"], ["оценка", "grade mark"], ["gpa", "gpa"],
+    ["предмет", "subject"], ["рост", "height"], ["возраст", "age"],
+    ["день рождения", "birthday"], ["праздник", "holiday"], ["часовой пояс", "timezone"],
+    ["пароль", "password"], ["сортировка", "sort"], ["список", "list"], ["строки", "lines"],
+    ["случайное", "random"], ["кубик", "dice"], ["монета", "coin"], ["лотерея", "lottery"],
+    ["наценка", "markup"], ["маржа", "margin"], ["градиент", "gradient"], ["контраст", "contrast"],
+    ["периметр", "perimeter"], ["фигура", "shape"], ["мощность", "power"], ["сила", "force"],
+    ["энергия", "energy"], ["ток", "current"], ["напряжение", "voltage"], ["сопротивление", "resistance"],
+    ["пересчитать", "recalc recalculate"], ["помочь", "help"], ["совет", "tip advice"],
+    ["проверка", "check test verify"], ["инструкция", "guide instructions"], ["таблица", "table"]
   ];
 
   function toLayout(s) {
