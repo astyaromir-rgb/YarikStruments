@@ -37633,7 +37633,14 @@ var qrcode = function() {
     const nodes = [".big", ".clock-big", ".output", ".result"];
     for (let i = 0; i < nodes.length; i++) {
       const el = dialogBody.querySelector(nodes[i]);
-      const text = el && el.textContent ? el.textContent.replace(/\s+/g, " ").trim() : "";
+      if (!el) continue;
+      const raw = (typeof el.innerText === "string" ? el.innerText : el.textContent) || "";
+      const text = raw.replace(/\r\n?/g, "\n")
+        .split("\n")
+        .map(function (l) { return l.replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").trim(); })
+        .join("\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
       if (text) return text;
     }
     return "";
