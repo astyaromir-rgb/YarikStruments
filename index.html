@@ -6592,10 +6592,65 @@ mark { background: #ffe08a; color: #2b1a00; padding: 0 2px; border-radius: 2px; 
   };
 
   function calc(cat, rows) {
-    rows.forEach(function (row) {
-      const id = row[0], title = row[1], desc = row[2], fields = row[3], compute = row[4], note = row[5], keys = row[6];
+    // Схлопываем большие однотипные семейства (>= 5 инструментов с одинаковым
+    // описанием, схемой полей и префиксом названия) в один инструмент с выбором варианта.
+    const groups = {};
+    rows.forEach(function (row, idx) {
+      const title = String(row[1] || "");
+      const m = title.match(/^(.+?):\s/);
+      const pref = m ? m[1].trim() : title;
+      const schema = (row[3] || []).map(function (f) { return f[0] + ":" + f[1]; }).join(";");
+      const key = pref + "|" + (row[2] || "") + "|" + schema;
+      (groups[key] = groups[key] || []).push({ row: row, idx: idx, pref: pref, label: m ? title.slice(m[0].length).trim() : title });
+    });
+    const mergedKeys = {};
+    const prefCount = {};
+    Object.keys(groups).forEach(function (k) {
+      if (groups[k].length >= 5) {
+        const pref = groups[k][0].pref;
+        prefCount[pref] = (prefCount[pref] || 0) + 1;
+      }
+    });
+    Object.keys(groups).forEach(function (k) {
+      if (groups[k].length >= 5) mergedKeys[k] = true;
+    });
+    const out = [];
+    const doneMerged = {};
+    rows.forEach(function (row, idx) {
+      const title = String(row[1] || "");
+      const m = title.match(/^(.+?):\s/);
+      const pref = m ? m[1].trim() : title;
+      const schema = (row[3] || []).map(function (f) { return f[0] + ":" + f[1]; }).join(";");
+      const key = pref + "|" + (row[2] || "") + "|" + schema;
+      if (!mergedKeys[key]) { out.push(row); return; }
+      if (doneMerged[key]) return;
+      doneMerged[key] = true;
+      const items = groups[key];
+      const first = items[0].row;
+      const id = first[0] + "-all";
+      const mergedTitle = prefCount[pref] > 1
+        ? pref + ": " + String(first[2] || "").toLowerCase()
+        : pref;
+      const opts = items.map(function (it, i) { return [String(i), it.label]; });
+      const fieldName = "_item";
+      const fields = [[fieldName, "Вариант", "0", opts]].concat(first[3] || []);
+      const keys = [pref, String(first[2] || ""), items.map(function (it) { return it.label; }).join(" "), first[6] || ""].join(" ");
+      out.push([id, mergedTitle, first[2], fields, function (v) {
+        const n = Math.round(Number(v[fieldName]) || 0);
+        const it = items[n] || items[0];
+        const res = it.row[4](v);
+        if (res && res.rows) res.rows = [["Вариант", it.label]].concat(res.rows);
+        if (res && res.hint === undefined && it.row[5]) res.hint = it.row[5];
+        return res;
+      }, first[5] || "", keys, items.length]);
+    });
+    out.forEach(function (row) {
+      let id = row[0], title = row[1];
+      const desc = row[2], fields = row[3], compute = row[4], note = row[5], keys = row[6];
+      if (row[7] && TOOLS.some(function (x) { return x.title === title; })) title = title + " — " + String(desc || "").toLowerCase();
       TOOLS.push({
         id: id, cat: cat, title: title, icon: ICONS[cat] || "calc", desc: desc,
+        variants: row[7] || 1,
         keys: keys || (title + " " + desc),
         init: function (root) {
           const fieldsHtml = fields.map(function (f) {
@@ -26432,7 +26487,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       const esc = TK.esc;
       const lines = ["Все функции — " + tools.length + " шт.", ""];
       let html = '<div class="btnrow"><button class="btn primary" id="allf-copy" type="button">Копировать список</button></div>' +
-        '<p class="hint" id="allf-count">Всего: ' + tools.length + ' функций · ' + cats.length + ' категорий</p>';
+        '<p class="hint" id="allf-count">Всего: ' + tools.reduce(function (sum, t) { return sum + (t.variants || 1); }, 0) + ' функций в ' + tools.length + ' инструментах · ' + cats.length + ' категорий</p>';
       cats.forEach(function (c) {
         const items = tools.filter(function (t) { return t.cat === c.id; });
         lines.push(c.name + " (" + items.length + ")");
@@ -37118,6 +37173,7 @@ var qrcode = function() {
 
   const CATS = window.TOOLKIT.CATS;
   const TOOLS = window.TOOLKIT.TOOLS;
+  const FUNCTIONS = TOOLS.reduce(function (sum, t) { return sum + (t.variants || 1); }, 0);
   const byId = {};
   TOOLS.forEach(function (t) { byId[t.id] = t; });
   const catName = {};
@@ -37466,7 +37522,8 @@ var qrcode = function() {
     } else if (activeCat !== "all") {
       statusLine.textContent = catName[activeCat] + " · " + shown + " инстр.";
     } else {
-      statusLine.textContent = TOOLS.length + " " + plural(TOOLS.length, "инструмент", "инструмента", "инструментов") +
+      statusLine.textContent = FUNCTIONS + " " + plural(FUNCTIONS, "функция", "функции", "функций") + " · " +
+        TOOLS.length + " " + plural(TOOLS.length, "инструмент", "инструмента", "инструментов") +
         " · " + CATS.length + " " + plural(CATS.length, "категория", "категории", "категорий") + " · всё считается в браузере";
     }
   }
@@ -38026,12 +38083,12 @@ var qrcode = function() {
 
   /* ---------- init ---------- */
 
-  document.title = "Инструменты — " + TOOLS.length + " " +
-    plural(TOOLS.length, "инструмент", "инструмента", "инструментов") + " в одном месте";
+  document.title = "Инструменты — " + FUNCTIONS + " " +
+    plural(FUNCTIONS, "функция", "функции", "функций") + " в одном месте";
   const footerCount = $("#footerCount");
   if (footerCount) {
-    footerCount.textContent = TOOLS.length + " " +
-      plural(TOOLS.length, "инструмент", "инструмента", "инструментов");
+    footerCount.textContent = FUNCTIONS + " " + plural(FUNCTIONS, "функция", "функции", "функций") +
+      " · " + TOOLS.length + " " + plural(TOOLS.length, "инструмент", "инструмента", "инструментов");
   }
 
   applyFilters();
