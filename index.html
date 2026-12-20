@@ -253,13 +253,64 @@ kbd {
 
 /* ---------- categories ---------- */
 
-.cats {
+.cats-row {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 18px 0 8px;
+  align-items: center;
+  gap: 6px;
   border-top: 1px solid var(--line);
 }
+.cats-row .cats { border-top: 0; }
+.cats {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 18px 0 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+}
+.cats::-webkit-scrollbar { display: none; }
+.cats .chip { flex: none; scroll-snap-align: start; }
+.cats-arrow {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, opacity 0.15s, background 0.15s;
+}
+.cats-arrow:hover:not(:disabled) { border-color: var(--ink); background: var(--paper); }
+.cats-arrow:disabled { opacity: 0.28; cursor: default; }
+.cats-row::before,
+.cats-row::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 2;
+}
+.cats-row::before { left: 40px; background: linear-gradient(to right, var(--paper), transparent); }
+.cats-row::after { right: 40px; background: linear-gradient(to left, var(--paper), transparent); }
+.cats-row.can-left::before { opacity: 0.9; }
+.cats-row.can-right::after { opacity: 0.9; }
 
 .chip {
   display: inline-flex;
@@ -985,11 +1036,7 @@ input[type="color"].ctl { padding: 3px; height: 44px; cursor: pointer; }
   .hero { padding-top: 34px; }
   .lede { font-size: 15.5px; }
   .cats {
-    flex-wrap: nowrap;
-    overflow-x: auto;
     padding-bottom: 12px;
-    scrollbar-width: thin;
-    -webkit-overflow-scrolling: touch;
   }
   .chip { flex: none; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(46%, 1fr)); }
@@ -1279,7 +1326,11 @@ mark { background: #ffe08a; color: #2b1a00; padding: 0 2px; border-radius: 2px; 
     <p class="status-line" id="statusLine" role="status" aria-live="polite"></p>
   </section>
 
-  <nav class="cats" id="cats" aria-label="Категории инструментов"></nav>
+  <div class="cats-row" id="catsRow">
+    <button class="cats-arrow cats-prev" id="catsPrev" type="button" aria-label="Пролистать категории влево">‹</button>
+    <nav class="cats" id="cats" aria-label="Категории инструментов"></nav>
+    <button class="cats-arrow cats-next" id="catsNext" type="button" aria-label="Пролистать категории вправо">›</button>
+  </div>
 
   <section class="catalog" id="catalog" aria-label="Каталог инструментов"></section>
 
@@ -39983,6 +40034,9 @@ var qrcode = function() {
 
   const catalog = $("#catalog");
   const catsNav = $("#cats");
+  const catsRow = $("#catsRow");
+  const catsPrev = $("#catsPrev");
+  const catsNext = $("#catsNext");
   const statusLine = $("#statusLine");
   const search = $("#search");
   const searchClear = $("#searchClear");
@@ -40118,7 +40172,43 @@ var qrcode = function() {
       catalog.appendChild(bblock);
       blocks[cat.id] = { block: bblock, grid: grid, more: more, meta: meta, limit: 0, ids: [], order: null, note: cat.note || "" };
     });
+    requestAnimationFrame(updateCatArrows);
+    setTimeout(updateCatArrows, 250);
   }
+
+  function updateCatArrows() {
+    if (!catsNav || !catsPrev || !catsNext) return;
+    const max = catsNav.scrollWidth - catsNav.clientWidth;
+    const left = catsNav.scrollLeft;
+    const canLeft = max > 2 && left > 2;
+    const canRight = max > 2 && left < max - 2;
+    catsPrev.disabled = !canLeft;
+    catsNext.disabled = !canRight;
+    if (catsRow) {
+      catsRow.classList.toggle("can-left", canLeft);
+      catsRow.classList.toggle("can-right", canRight);
+    }
+  }
+
+  function scrollCats(dir) {
+    if (!catsNav) return;
+    const step = Math.max(140, Math.floor(catsNav.clientWidth * 0.7));
+    catsNav.scrollBy({ left: dir * step, behavior: "smooth" });
+  }
+
+  if (catsPrev) catsPrev.addEventListener("click", function () { scrollCats(-1); });
+  if (catsNext) catsNext.addEventListener("click", function () { scrollCats(1); });
+  if (catsNav) {
+    catsNav.addEventListener("scroll", updateCatArrows, { passive: true });
+    catsNav.addEventListener("wheel", function (e) {
+      if (catsNav.scrollWidth <= catsNav.clientWidth + 2) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        catsNav.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+  }
+  window.addEventListener("resize", updateCatArrows);
 
   function startIdleRender() {
     stopIdle();
