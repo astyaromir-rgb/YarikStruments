@@ -33,5 +33,46 @@
       "downloads": 0
     }
   ],
-  "categories": []
+  "categories": [
+    {
+      "id": "c-mxvv9dxl4hew",
+      "type": "category",
+      "name": "Тест категории",
+      "icon": "copy",
+      "note": "Проверка загрузки категории",
+      "nickname": "testnick",
+      "createdAt": "2026-12-20T13:13:04.713Z",
+      "downloads": 0,
+      "tools": [
+        {
+          "title": "Проверка каталога",
+          "desc": "Тест загрузки в каталог",
+          "cat": "mycat-mxvv96377p3",
+          "kind": "formula",
+          "fields": [
+            {
+              "k": "a",
+              "label": "A",
+              "def": "10",
+              "type": "number"
+            },
+            {
+              "k": "b",
+              "label": "B",
+              "def": "5",
+              "type": "number"
+            }
+          ],
+          "code": "var __f = function(x){ return typeof x === \"number\" ? (isFinite(x) ? N(x, 2) : \"—\") : String(x == null ? \"—\" : x); };\nvar a = v[\"a\"];\nvar b = v[\"b\"];\nvar sqrt=Math.sqrt, abs=Math.abs, round=Math.round, floor=Math.floor, ceil=Math.ceil, min=Math.min, max=Math.max, pow=Math.pow, sin=Math.sin, cos=Math.cos, tan=Math.tan, asin=Math.asin, acos=Math.acos, atan=Math.atan, log=Math.log, ln=Math.log, log10=Math.log10, exp=Math.exp, PI=Math.PI, E=Math.E;\nvar rows = [];\nvar __big = __f(a + b);\nreturn { big: __big, unit: \"балл\", rows: rows, hint: \"\" };",
+          "formula": "a + b",
+          "unit": "балл",
+          "digits": 2,
+          "rowsText": "",
+          "hint": "",
+          "author": "testnick",
+          "serverId": "t-mxvv4ovhqq4o"
+        }
+      ]
+    }
+  ]
 }
