@@ -38808,12 +38808,24 @@ var qrcode = function() {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
   }
 
+  function cleanCatalog(j) {
+    return { tools: Array.isArray(j.tools) ? j.tools : [], categories: Array.isArray(j.categories) ? j.categories : [] };
+  }
+
   function readCatalogFile() {
-    return fetch(catalogRawUrl(), { cache: "no-store" }).then(function (r) {
-      if (!r.ok) throw new Error("каталог не найден (" + r.status + ")");
+    const apiUrl = "https://api.github.com/repos/" + GH_OWNER + "/" + GH_REPO + "/contents/" + CATALOG_PATH + "?ref=" + GH_BRANCH;
+    return fetch(apiUrl, { cache: "no-store", headers: { "Accept": "application/vnd.github+json" } }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     }).then(function (j) {
-      return { tools: Array.isArray(j.tools) ? j.tools : [], categories: Array.isArray(j.categories) ? j.categories : [], sha: j.sha || null };
+      if (j && typeof j.content === "string") return cleanCatalog(JSON.parse(base64DecodeUtf8(j.content)));
+      if (j && Array.isArray(j.tools)) return cleanCatalog(j);
+      throw new Error("пустой ответ каталога");
+    }).catch(function () {
+      return fetch(CATALOG_RAW_BASE + CATALOG_PATH, { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("каталог не найден (" + r.status + ")");
+        return r.json();
+      }).then(cleanCatalog);
     });
   }
 
@@ -38836,7 +38848,8 @@ var qrcode = function() {
   }
 
   function ghPutCatalog(doc, message) {
-    const content = base64EncodeUtf8(JSON.stringify(doc, null, 2));
+    const payload = { tools: doc.tools || [], categories: doc.categories || [] };
+    const content = base64EncodeUtf8(JSON.stringify(payload, null, 2));
     return ghRequest("GET", GH_API + "?ref=" + GH_BRANCH).then(function (info) {
       const body = { message: message, content: content, branch: GH_BRANCH };
       if (info && info.sha) body.sha = info.sha;
