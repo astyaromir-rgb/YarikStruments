@@ -1207,6 +1207,7 @@ mark { background: #ffe08a; color: #2b1a00; padding: 0 2px; border-radius: 2px; 
 .ws-move .ctl { padding: 6px 8px; font-size: 13px; width: auto; max-width: 100%; }
 .ws-gh-box { padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); margin: 0 0 12px; }
 .ws-gh-box[hidden] { display: none; }
+.ws-cat-status { align-self: center; margin: 0 0 0 4px; }
 </style>
 </head>
 <body id="top">
@@ -38775,6 +38776,20 @@ var qrcode = function() {
     return t;
   }
 
+  function setGhToken(v) {
+    try { window.localStorage.setItem("tools.ghToken", String(v || "").trim()); } catch (e) { }
+  }
+
+  function requireToken(msgEl) {
+    if (ghToken()) return true;
+    if (msgEl) {
+      msgEl.innerHTML = 'Нужен токен GitHub для загрузки в каталог. <button class="btn" type="button" data-open-gh>Открыть настройки</button>';
+      const btn = msgEl.querySelector("[data-open-gh]");
+      if (btn) btn.addEventListener("click", function () { openTab("catalog"); });
+    }
+    return false;
+  }
+
   function base64EncodeUtf8(str) {
     const bytes = new TextEncoder().encode(str);
     let bin = "";
@@ -39230,8 +39245,8 @@ var qrcode = function() {
       if (nick.length < 2) { msg.textContent = "Укажите ник — он нужен для загрузки в каталог."; return; }
       const v = C.validateDef(collect());
       if (!v.ok) { msg.textContent = v.errors.join("; "); return; }
+      if (!requireToken(msg)) return;
       const def = v.def;
-      msg.textContent = "Загружаю…";
       msg.textContent = "Загружаю…";
       const payload = C.packageDef(def);
       payload.nickname = nick;
@@ -39333,8 +39348,8 @@ var qrcode = function() {
       if (nick.length < 2) { msg.textContent = "Укажите ник — он нужен для загрузки в каталог."; return; }
       const v = C.validateDef(collect());
       if (!v.ok) { msg.textContent = v.errors.join("; "); return; }
+      if (!requireToken(msg)) return;
       const def = v.def;
-      msg.textContent = "Загружаю…";
       msg.textContent = "Загружаю…";
       const payload = C.packageDef(def);
       payload.nickname = nick;
@@ -39431,6 +39446,7 @@ var qrcode = function() {
         const msg = pane.querySelector("#cat-msg");
         const nick = getNick();
         if (nick.length < 2) { msg.textContent = "Укажите ник сверху — он нужен для загрузки."; return; }
+        if (!requireToken(msg)) return;
         const tools = defs.filter(function (d) { return d.cat === id; }).map(C.packageDef);
         if (!tools.length) { msg.textContent = "В категории пока нет своих инструментов — загружать нечего."; return; }
         msg.textContent = "Загружаю категорию…";
@@ -39560,7 +39576,8 @@ var qrcode = function() {
     const q = catalogQuery.toLowerCase().trim();
     const token = ghToken();
     let html = '<div class="btnrow"><button class="btn" id="cat-refresh" type="button">Обновить</button>' +
-      '<button class="btn" id="cat-gh-settings" type="button">Настройки GitHub</button></div>';
+      '<button class="btn" id="cat-gh-settings" type="button">Настройки GitHub</button>' +
+      '<span class="hint ws-cat-status" id="cat-status">' + (token ? "Токен GitHub сохранён — загрузка доступна" : "Без токена: чтение и скачивание доступны, загрузка — после входа в «Настройки GitHub»") + '</span></div>';
     html += '<div id="cat-gh-box" hidden class="ws-gh-box">' +
       '<label class="field"><span class="flabel">Токен GitHub (хранится только в этом браузере, нужен для загрузки; чтение работает без него)</span>' +
       '<input class="ctl" id="cat-gh-token" type="password" autocomplete="off" placeholder="ghp_…" value="' + esc(token) + '"></label>' +
@@ -39629,13 +39646,13 @@ var qrcode = function() {
     const ghSave = pane.querySelector("#cat-gh-save");
     if (ghSave) ghSave.addEventListener("click", function () {
       const val = (pane.querySelector("#cat-gh-token").value || "").trim();
-      storeSet("tools.ghToken", val);
+      setGhToken(val);
       toast(val ? "Токен сохранён" : "Токен убран");
       paintCatalog(pane);
     });
     const ghClear = pane.querySelector("#cat-gh-clear");
     if (ghClear) ghClear.addEventListener("click", function () {
-      storeSet("tools.ghToken", "");
+      setGhToken("");
       const inp = pane.querySelector("#cat-gh-token");
       if (inp) inp.value = "";
       toast("Токен убран");
