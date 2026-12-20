@@ -38303,14 +38303,23 @@ var qrcode = function() {
     "v4-wall-leveling": "t-batch25",
     "wash-cost": "t-wash"
   };
-  window.TOOLKIT.TOOLS.forEach(function (t) { if (NEW_CAT[t.id]) t.cat = "new"; });
+  // Категорию «Новое» теперь задаёт new-tools.js по списку NEW_IDS (актуальная партия).
 })();
 </script>
 <script>(function () {
   "use strict";
   // Ленточка «НОВОЕ» — только последняя партия; при следующем добавлении список заменяется.
   window.TOOLKIT = window.TOOLKIT || {};
-  window.TOOLKIT.NEW_IDS = ["mon-bond-price","mon-coupon-income","mon-shares-for-income","mon-deferred-cost","mon-car-sale-tax","mon-mortgage-deduction","mon-deposit-compare","x-sentence-types","x-paragraph-split","x-first-words","x-last-words","x-extract-times","x-extract-codes","x-fix-caps","x-html-list","c-color-luma","c-color-shade","c-mod11","c-dedupe-lines","c-sort-kv","c-json-keys","c-hex-rgba","c-humanize","b-wire-section","b-breaker","b-pipe-volume","b-tile-waste","b-wallpaper-strips","b-door-opening","b-window-glass","b-roof-angle","k-chicken-time","k-grill-time","k-steam-time","k-proof-time","k-chocolate-temp","k-smoothie","h-dehydration","h-salt-norm","h-caffeine-limit","h-protein-portion","t-weekends-month","t-first-weekday","t-last-workday","t-days-to-payday","e-gas-stove","e-clean-time","e-dish-water"];
+  window.TOOLKIT.NEW_IDS = ["mon-bond-price","mon-coupon-income","mon-shares-for-income","mon-deferred-cost","mon-car-sale-tax","mon-mortgage-deduction","mon-deposit-compare","x-sentence-types","x-paragraph-split","x-first-words","x-last-words","x-extract-times","x-extract-codes","x-fix-caps","x-html-list","c-color-luma","c-color-shade","c-mod11","c-sort-kv","c-json-keys","c-hex-rgba","c-humanize","b-wire-section","b-breaker","b-pipe-volume","b-tile-waste","b-wallpaper-strips","b-door-opening","b-window-glass","b-roof-angle","k-chicken-time","k-grill-time","k-steam-time","k-proof-time","k-chocolate-temp","k-smoothie","h-dehydration","h-salt-norm","h-caffeine-limit","h-protein-portion","t-weekends-month","t-first-weekday","t-last-workday","t-days-to-payday","e-gas-stove","e-clean-time","e-dish-water"];
+
+  // Актуальная партия новых инструментов — категория «Новое».
+  (function () {
+    const ids = window.TOOLKIT.NEW_IDS;
+    if (!Array.isArray(ids) || !window.TOOLKIT.TOOLS) return;
+    const set = {};
+    ids.forEach(function (id) { set[id] = true; });
+    window.TOOLKIT.TOOLS.forEach(function (t) { if (set[t.id]) t.cat = "new"; });
+  })();
 })();
 </script>
 <script>(function () {
