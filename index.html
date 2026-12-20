@@ -39218,6 +39218,80 @@ var qrcode = function() {
     return "f" + (builderFields.length + 1);
   }
 
+  function buildAiPrompt(data) {
+    const cats = window.TOOLKIT.CATS.map(function (c) { return c.id + " (" + c.name + ")"; }).join(", ");
+    const fields = (data.fields || []).length
+      ? data.fields.map(function (f) { return "- " + f.k + " — " + (f.label || f.k) + ", по умолчанию: " + (f.def || "") + ", тип: " + (f.type || "number"); }).join("\n")
+      : "(полей нет — можешь добавить свои и описать их в ответе)";
+    const lines = [
+      "Ты — разработчик инструментов для сайта YarikStruments (каталог калькуляторов и конвертеров).",
+      "Сделай один инструмент и верни готовый код в формате ниже.",
+      "",
+      "## Данные из конструктора",
+      "Название: " + (data.title || "(не задано)"),
+      "Что делает: " + (data.desc || "(не задано)"),
+      "Категория: " + (data.cat || "everyday") + " (id из списка: " + cats + ")",
+      "Единица результата: " + (data.unit || "(нет)"),
+      "Знаков после запятой: " + (data.digits == null ? 2 : data.digits),
+      "Подсказка: " + (data.hint || "(нет)"),
+      "Формула из конструктора: " + (data.formula || "(не задана)"),
+      "Доп. строки: " + (data.rowsText ? data.rowsText.replace(/\n/g, "; ") : "(нет)"),
+      "Поля ввода:",
+      fields,
+      "",
+      "## Как устроен инструмент",
+      "Код — это тело JavaScript-функции (без слова function, без export и без module.exports).",
+      "Внутри доступны:",
+      "- v — объект со значениями полей: v.a (для type=number уже число, для type=text — строка)",
+      "- N(число, знаков) — форматирование числа по-русски (например 1 234,5)",
+      "- M(число) — форматирование суммы в рублях",
+      "- Math",
+      "Запрещено использовать: document, window, localStorage, fetch, XMLHttpRequest, import, require, setTimeout, setInterval, alert — код выполняется в изолированном воркере без доступа к странице.",
+      "Код должен возвращать объект строго такого вида:",
+      "{",
+      "  big: \"главный результат — строка или число\",",
+      "  unit: \"единица результата\",",
+      "  rows: [[\"Подпись\", \"Значение\"], ...],",
+      "  hint: \"короткая подсказка\"",
+      "}",
+      "Если входные данные некорректны — брось new Error(\"понятный текст на русском\"). Внешние библиотеки не используй.",
+      "",
+      "## Что приложить к промпту",
+      "Приложи к этому промпту 2 скриншота окна «Конструктор» (сделай их до отправки — в ответе ничего прикладывать не нужно):",
+      "1) верхняя часть окна — название, категория и описание;",
+      "2) нижняя часть окна — поля ввода, формула, единицы и кнопки.",
+      "Если в тексте выше чего-то не хватает — сверься со скриншотами и восстанови недостающие поля или формулу.",
+      "",
+      "## Формат ответа",
+      "Верни ТОЛЬКО один JSON-объект, без markdown и без пояснений:",
+      "{\"title\":\"...\",\"desc\":\"...\",\"cat\":\"идентификатор категории\",\"kind\":\"code\",\"fields\":[{\"k\":\"a\",\"label\":\"A\",\"def\":\"10\",\"type\":\"number\"}],\"code\":\"var a = v.a;\\nreturn { big: N(a, 2), unit: \\\"\\\", rows: [], hint: \\\"\\\" };\",\"hint\":\"\"}"
+    ];
+    return lines.join("\n");
+  }
+
+  function normalizeAiCode(code) {
+    let c = String(code || "").trim();
+    c = c.replace(/^```(?:js|javascript|json)?\s*/i, "").replace(/```\s*$/, "").trim();
+    let m = /^function\s*\([^)]*\)\s*\{([\s\S]*)\}\s*$/.exec(c);
+    if (m) return m[1].trim();
+    m = /^\(?[A-Za-z_$][\w$]*\)?\s*=>\s*\{([\s\S]*)\}\s*;?$/.exec(c);
+    if (m) return m[1].trim();
+    return c;
+  }
+
+  function parseAiAnswer(text) {
+    let t = String(text || "").trim();
+    if (!t) return null;
+    const m = /```(?:json|javascript|js)?\s*([\s\S]*?)```/i.exec(t);
+    if (m) t = m[1].trim();
+    try { const j = JSON.parse(t); if (j && typeof j === "object") return j; } catch (e) { }
+    const i = t.indexOf("{"), j2 = t.lastIndexOf("}");
+    if (i >= 0 && j2 > i) {
+      try { const j = JSON.parse(t.slice(i, j2 + 1)); if (j && typeof j === "object") return j; } catch (e) { }
+    }
+    return { code: t };
+  }
+
   function renderBuilder(pane) {
     pane.innerHTML =
       '<div class="row two">' +
@@ -39241,7 +39315,22 @@ var qrcode = function() {
         '<button class="btn" id="b-upload" type="button">Загрузить в каталог</button>' +
       "</div>" +
       '<p class="hint ws-error" id="b-msg"></p>' +
-      '<div id="b-preview" class="ws-preview"></div>';
+      '<div id="b-preview" class="ws-preview"></div>' +
+      '<div class="ws-section-title">Если не получается формулой — сделай через нейросеть</div>' +
+      '<p class="hint">Нажми «Сгенерировать промпт», скопируй его нейросети и приложи <strong>2 скриншота конструктора</strong> (верх с названием/категорией и низ с полями/формулой). Нейросеть вернёт готовый код — вставь её ответ ниже и нажми «Применить».</p>' +
+      '<div class="btnrow">' +
+        '<button class="btn" id="b-gen-prompt" type="button">Сгенерировать промпт для нейросети</button>' +
+        '<button class="btn" id="b-ai-toggle" type="button">Вставить ответ нейросети</button>' +
+      "</div>" +
+      '<div id="b-prompt-wrap" hidden>' +
+        '<label class="field"><span class="flabel">Промпт для нейросети</span><textarea class="ctl ws-code" id="b-prompt" rows="12" readonly></textarea></label>' +
+        '<div class="btnrow"><button class="btn primary" id="b-copy-prompt" type="button">Скопировать промпт</button></div>' +
+      "</div>" +
+      '<div id="b-ai-wrap" hidden>' +
+        '<label class="field"><span class="flabel">Ответ нейросети (JSON или код в тройных кавычках)</span><textarea class="ctl ws-code" id="b-ai-answer" rows="8" placeholder="Вставь сюда ответ нейросети"></textarea></label>' +
+        '<div class="btnrow"><button class="btn primary" id="b-ai-apply" type="button">Применить ответ и сохранить</button></div>' +
+        '<p class="hint ws-error" id="b-ai-msg"></p>' +
+      "</div>";
 
     const fieldsBox = pane.querySelector("#b-fields");
     function paintFields() {
@@ -39339,6 +39428,94 @@ var qrcode = function() {
       }).catch(function (e) {
         msg.textContent = "Не удалось загрузить: " + e.message;
       });
+    });
+
+    pane.querySelector("#b-gen-prompt").addEventListener("click", function () {
+      const data = collect();
+      const prompt = buildAiPrompt(data);
+      const ta = pane.querySelector("#b-prompt");
+      ta.value = prompt;
+      pane.querySelector("#b-prompt-wrap").hidden = false;
+      pane.querySelector("#b-ai-wrap").hidden = false;
+      pane.querySelector("#b-msg").textContent = "";
+      ta.focus();
+      ta.select();
+    });
+
+    pane.querySelector("#b-copy-prompt").addEventListener("click", function () {
+      const ta = pane.querySelector("#b-prompt");
+      const text = ta.value;
+      function fallbackCopy() {
+        ta.focus(); ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        toast(ok ? "Промпт скопирован" : "Не удалось скопировать — выделите текст и Ctrl+C");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast("Промпт скопирован"); }, fallbackCopy);
+      } else fallbackCopy();
+    });
+
+    pane.querySelector("#b-ai-toggle").addEventListener("click", function () {
+      const wrap = pane.querySelector("#b-ai-wrap");
+      wrap.hidden = !wrap.hidden;
+      if (!wrap.hidden) {
+        if (!pane.querySelector("#b-prompt").value) {
+          pane.querySelector("#b-prompt").value = buildAiPrompt(collect());
+          pane.querySelector("#b-prompt-wrap").hidden = false;
+        }
+        const ta = pane.querySelector("#b-ai-answer");
+        ta.focus();
+      }
+    });
+
+    pane.querySelector("#b-ai-apply").addEventListener("click", function () {
+      const msg = pane.querySelector("#b-ai-msg");
+      const raw = pane.querySelector("#b-ai-answer").value;
+      msg.textContent = "";
+      if (!raw.trim()) { msg.textContent = "Вставьте ответ нейросети."; return; }
+      const parsed = parseAiAnswer(raw);
+      if (!parsed) { msg.textContent = "Не удалось разобрать ответ нейросети."; return; }
+      const base = collect();
+      const catIds = window.TOOLKIT.CATS.map(function (c) { return c.id; });
+      let cat = parsed.cat || base.cat;
+      if (catIds.indexOf(cat) < 0) {
+        const byName = window.TOOLKIT.CATS.filter(function (c) { return c.name.toLowerCase() === String(cat).toLowerCase(); })[0];
+        cat = byName ? byName.id : base.cat;
+      }
+      let candidate;
+      if (parsed.formula && !parsed.code) {
+        candidate = {
+          kind: "formula",
+          title: parsed.title || base.title,
+          desc: parsed.desc || base.desc,
+          cat: cat,
+          fields: Array.isArray(parsed.fields) ? parsed.fields : base.fields,
+          formula: parsed.formula,
+          unit: parsed.unit != null ? parsed.unit : base.unit,
+          digits: parsed.digits != null ? parsed.digits : base.digits,
+          rowsText: parsed.rowsText != null ? parsed.rowsText : base.rowsText,
+          hint: parsed.hint != null ? parsed.hint : base.hint,
+          author: getNick()
+        };
+      } else {
+        if (!parsed.code) { msg.textContent = "В ответе нет поля code или formula."; return; }
+        candidate = {
+          kind: "code",
+          title: parsed.title || base.title,
+          desc: parsed.desc || base.desc,
+          cat: cat,
+          fields: Array.isArray(parsed.fields) ? parsed.fields : base.fields,
+          code: normalizeAiCode(parsed.code),
+          hint: parsed.hint != null ? parsed.hint : base.hint,
+          author: getNick()
+        };
+      }
+      const v = C.validateDef(candidate);
+      if (!v.ok) { msg.textContent = v.errors.join("; "); return; }
+      C.addDef(v.def);
+      toast("Инструмент от нейросети сохранён: " + v.def.title);
+      openTab("mine");
     });
   }
 
@@ -39651,6 +39828,8 @@ var qrcode = function() {
     let html = '<div class="btnrow"><button class="btn" id="cat-refresh" type="button">Обновить</button>' +
       '<button class="btn" id="cat-gh-settings" type="button">Настройки GitHub</button>' +
       '<span class="hint ws-cat-status" id="cat-status">' + (token ? "Токен GitHub сохранён — загрузка доступна" : "Без токена: чтение и скачивание доступны, загрузка — после входа в «Настройки GitHub»") + '</span></div>';
+    const nickTop = getNick();
+    if (nickTop) html += '<p class="hint">Ваш ник для загрузки: <strong>' + esc(nickTop) + '</strong> — кто вы, тот и «автор» загружаемого.</p>';
     html += '<div id="cat-gh-box" hidden class="ws-gh-box">' +
       '<label class="field"><span class="flabel">Токен GitHub (хранится только в этом браузере, нужен для загрузки; чтение работает без него)</span>' +
       '<input class="ctl" id="cat-gh-token" type="password" autocomplete="off" placeholder="ghp_…" value="' + esc(token) + '"></label>' +
@@ -39773,7 +39952,7 @@ var qrcode = function() {
   document.addEventListener("DOMContentLoaded", bootBindings);
   if (document.readyState !== "loading") bootBindings();
 
-  window.WORKSHOP = { open: open, close: close };
+  window.WORKSHOP = { open: open, close: close, buildAiPrompt: buildAiPrompt, parseAiAnswer: parseAiAnswer, normalizeAiCode: normalizeAiCode };
 })();
 </script>
 <script>(function () {
