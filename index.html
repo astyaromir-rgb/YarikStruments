@@ -1205,6 +1205,8 @@ mark { background: #ffe08a; color: #2b1a00; padding: 0 2px; border-radius: 2px; 
 .ws-move { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
 .ws-move .flabel { margin: 0; white-space: nowrap; }
 .ws-move .ctl { padding: 6px 8px; font-size: 13px; width: auto; max-width: 100%; }
+.ws-gh-box { padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); margin: 0 0 12px; }
+.ws-gh-box[hidden] { display: none; }
 </style>
 </head>
 <body id="top">
@@ -38755,28 +38757,87 @@ var qrcode = function() {
   let catalogBusy = false;
   let fileInput = null;
 
-  function apiBase() {
-    const saved = C.getEndpoint();
-    if (saved) return saved.replace(/\/+$/, "");
-    if (location.protocol === "http:" || location.protocol === "https:") {
-      return location.origin.replace(/\/+$/, "") + "/api";
-    }
-    return "";
+  // Каталог живёт в том же репозитории, что и сайт (YarikStruments), в файле catalog.json.
+  // Загрузка — через GitHub API от имени ника; чтение — обычным fetch каталога.
+  const GH_OWNER = "astyaromir-rgb";
+  const GH_REPO = "YarikStruments";
+  const GH_BRANCH = "main";
+  const CATALOG_PATH = "catalog.json";
+  const CATALOG_RAW_BASE = "https://raw.githubusercontent.com/" + GH_OWNER + "/" + GH_REPO + "/" + GH_BRANCH + "/";
+  const GH_API = "https://api.github.com/repos/" + GH_OWNER + "/" + GH_REPO + "/contents/" + CATALOG_PATH;
+
+  function catalogRawUrl() {
+    return CATALOG_RAW_BASE + CATALOG_PATH + "?t=" + Date.now();
   }
 
-  function api(path, opts) {
-    const base = apiBase();
-    if (!base) return Promise.reject(new Error("адрес сервера не указан"));
-    const url = base + path;
-    return fetch(url, opts || { cache: "no-store" }).then(function (r) {
+  function ghToken() {
+    const t = (storeGet("tools.ghToken") || "").trim();
+    return t;
+  }
+
+  function base64EncodeUtf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function base64DecodeUtf8(b64) {
+    const clean = String(b64 || "").replace(/\s+/g, "");
+    const bin = atob(clean);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+
+  function storeGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function readCatalogFile() {
+    return fetch(catalogRawUrl(), { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("каталог не найден (" + r.status + ")");
+      return r.json();
+    }).then(function (j) {
+      return { tools: Array.isArray(j.tools) ? j.tools : [], categories: Array.isArray(j.categories) ? j.categories : [], sha: j.sha || null };
+    });
+  }
+
+  function ghRequest(method, url, body) {
+    const token = ghToken();
+    if (!token) return Promise.reject(new Error("нужен токен GitHub: он хранится в браузере после входа в «Настройки GitHub»"));
+    const headers = { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + token };
+    if (body) headers["Content-Type"] = "application/json";
+    return fetch(url, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
       return r.text().then(function (t) {
         let j = null;
         try { j = JSON.parse(t); } catch (e) { j = null; }
-        if (!r.ok || !j || j.ok === false) {
-          throw new Error((j && j.error) || ("HTTP " + r.status));
+        if (!r.ok) {
+          const msg = (j && j.message) || ("HTTP " + r.status);
+          throw new Error(msg);
         }
-        return j;
+        return j || {};
       });
+    });
+  }
+
+  function ghPutCatalog(doc, message) {
+    const content = base64EncodeUtf8(JSON.stringify(doc, null, 2));
+    return ghRequest("GET", GH_API + "?ref=" + GH_BRANCH).then(function (info) {
+      const body = { message: message, content: content, branch: GH_BRANCH };
+      if (info && info.sha) body.sha = info.sha;
+      return ghRequest("PUT", GH_API, body);
+    });
+  }
+
+  function pullCatalog() {
+    return readCatalogFile().then(function (doc) { return doc; });
+  }
+
+  function pushToCatalog(mutator, message) {
+    return readCatalogFile().then(function (doc) {
+      const out = mutator(doc);
+      if (out && out.error) throw new Error(out.error);
+      return ghPutCatalog(doc, message);
     });
   }
 
@@ -39171,18 +39232,25 @@ var qrcode = function() {
       if (!v.ok) { msg.textContent = v.errors.join("; "); return; }
       const def = v.def;
       msg.textContent = "Загружаю…";
+      msg.textContent = "Загружаю…";
       const payload = C.packageDef(def);
       payload.nickname = nick;
-      api("/tools", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
-        .then(function (j) {
-          def.serverId = j.item && j.item.id ? j.item.id : "";
-          if (!C.loadDefs().some(function (x) { return x.id === def.id; })) C.addDef(def);
-          msg.textContent = "Загружено в каталог как «" + nick + "».";
-          toast("Инструмент загружен в каталог");
-        })
-        .catch(function (e) {
-          msg.textContent = "Не удалось загрузить: " + e.message + ". Сервер каталога не настроен?";
+      pushToCatalog(function (doc) {
+        const dupT = doc.tools.some(function (t) { return t.title && t.title.toLowerCase() === payload.title.toLowerCase() && t.nickname === nick; });
+        if (dupT) return { error: "у вас уже есть инструмент с таким названием" };
+        const item = Object.assign({}, payload, {
+          id: "t-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          type: "tool", nickname: nick, createdAt: new Date().toISOString(), downloads: 0
         });
+        doc.tools.push(item);
+        return item;
+      }, "catalog: " + nick + " -> " + payload.title).then(function () {
+        if (!C.loadDefs().some(function (x) { return x.id === def.id; })) C.addDef(def);
+        msg.textContent = "Загружено в каталог как «" + nick + "».";
+        toast("Инструмент загружен в каталог");
+      }).catch(function (e) {
+        msg.textContent = "Не удалось загрузить: " + e.message;
+      });
     });
   }
 
@@ -39267,18 +39335,25 @@ var qrcode = function() {
       if (!v.ok) { msg.textContent = v.errors.join("; "); return; }
       const def = v.def;
       msg.textContent = "Загружаю…";
+      msg.textContent = "Загружаю…";
       const payload = C.packageDef(def);
       payload.nickname = nick;
-      api("/tools", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
-        .then(function (j) {
-          def.serverId = j.item && j.item.id ? j.item.id : "";
-          if (!C.loadDefs().some(function (x) { return x.id === def.id; })) C.addDef(def);
-          msg.textContent = "Загружено в каталог как «" + nick + "».";
-          toast("Инструмент загружен в каталог");
-        })
-        .catch(function (e) {
-          msg.textContent = "Не удалось загрузить: " + e.message + ". Сервер каталога не настроен?";
+      pushToCatalog(function (doc) {
+        const dupT = doc.tools.some(function (t) { return t.title && t.title.toLowerCase() === payload.title.toLowerCase() && t.nickname === nick; });
+        if (dupT) return { error: "у вас уже есть инструмент с таким названием" };
+        const item = Object.assign({}, payload, {
+          id: "t-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          type: "tool", nickname: nick, createdAt: new Date().toISOString(), downloads: 0
         });
+        doc.tools.push(item);
+        return item;
+      }, "catalog: " + nick + " -> " + payload.title).then(function () {
+        if (!C.loadDefs().some(function (x) { return x.id === def.id; })) C.addDef(def);
+        msg.textContent = "Загружено в каталог как «" + nick + "».";
+        toast("Инструмент загружен в каталог");
+      }).catch(function (e) {
+        msg.textContent = "Не удалось загрузить: " + e.message;
+      });
     });
   }
 
@@ -39359,10 +39434,17 @@ var qrcode = function() {
         const tools = defs.filter(function (d) { return d.cat === id; }).map(C.packageDef);
         if (!tools.length) { msg.textContent = "В категории пока нет своих инструментов — загружать нечего."; return; }
         msg.textContent = "Загружаю категорию…";
-        api("/tools", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kind: "category", name: cat.name, icon: cat.icon || "copy", note: cat.note || "", nickname: nick, tools: tools })
-        }).then(function () {
+        pushToCatalog(function (doc) {
+          if (doc.categories.some(function (c) { return c.name && c.name.toLowerCase() === cat.name.toLowerCase(); })) {
+            return { error: "категория с таким названием уже есть в каталоге" };
+          }
+          doc.categories.push({
+            id: "c-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            type: "category", name: cat.name, icon: cat.icon || "copy", note: cat.note || "",
+            nickname: nick, createdAt: new Date().toISOString(), downloads: 0, tools: tools
+          });
+          return true;
+        }, "catalog: category " + nick + " -> " + cat.name).then(function () {
           msg.textContent = "Категория «" + cat.name + "» загружена в каталог.";
           toast("Категория загружена в каталог");
         }).catch(function (err) {
@@ -39379,8 +39461,8 @@ var qrcode = function() {
     catalogBusy = true;
     catalogError = "";
     paintCatalog(pane);
-    api("/catalog").then(function (j) {
-      catalogData = { tools: Array.isArray(j.tools) ? j.tools : [], categories: Array.isArray(j.categories) ? j.categories : [] };
+    readCatalogFile().then(function (doc) {
+      catalogData = { tools: doc.tools, categories: doc.categories };
       catalogBusy = false;
       paintCatalog(pane);
     }).catch(function (e) {
@@ -39402,10 +39484,12 @@ var qrcode = function() {
     const id = entry.id;
     if (!id) return;
     catalogBusy = true;
-    const base = apiBase();
-    api("/catalog/" + encodeURIComponent(id)).then(function (j) {
-      const item = j.item;
+    readCatalogFile().then(function (doc) {
+      const item = entry.type === "category"
+        ? doc.categories.filter(function (c) { return c.id === id; })[0]
+        : doc.tools.filter(function (t) { return t.id === id; })[0];
       if (!item) throw new Error("пустой ответ");
+      item.type = entry.type;
       catalogBusy = false;
       if (item.type === "category") {
         const tools = Array.isArray(item.tools) ? item.tools : [];
@@ -39429,7 +39513,6 @@ var qrcode = function() {
           C.addDef(v.def);
           ok++;
         });
-        fetch(base + "/catalog/" + encodeURIComponent(id) + "/download", { method: "POST" }).catch(function () { });
         toast("Категория «" + catName + "»: добавлено " + ok + (bad ? ", с ошибками " + bad : ""));
         openTab("catalog");
       } else {
@@ -39441,7 +39524,6 @@ var qrcode = function() {
         if (!v.ok) throw new Error(v.errors.join("; "));
         v.def.serverId = id;
         C.addDef(v.def);
-        fetch(base + "/catalog/" + encodeURIComponent(id) + "/download", { method: "POST" }).catch(function () { });
         toast("Добавлено себе: " + v.def.title);
         openTab("catalog");
       }
@@ -39454,9 +39536,12 @@ var qrcode = function() {
 
   function downloadCatalogEntry(entry) {
     const id = entry.id;
-    api("/catalog/" + encodeURIComponent(id)).then(function (j) {
-      const item = j.item;
-      if (item.type === "category") {
+    readCatalogFile().then(function (doc) {
+      const item = entry.type === "category"
+        ? doc.categories.filter(function (c) { return c.id === id; })[0]
+        : doc.tools.filter(function (t) { return t.id === id; })[0];
+      if (!item) throw new Error("не найдено");
+      if (entry.type === "category") {
         download(C.slug(item.name) + "-category.json", JSON.stringify({ name: item.name, icon: item.icon, note: item.note, tools: item.tools || [] }, null, 2));
       } else {
         const src = Object.assign({}, item);
@@ -39473,16 +39558,21 @@ var qrcode = function() {
   function paintCatalog(pane) {
     if (activeTab !== "catalog") return;
     const q = catalogQuery.toLowerCase().trim();
-    let html = '<div class="row two ws-endpoint-row">' +
-      '<label class="field"><span class="flabel">Адрес сервера каталога</span><input class="ctl" id="cat-endpoint" type="text" placeholder="http://localhost:8080/api" value="' + esc(C.getEndpoint()) + '"></label>' +
-      '<div class="field ws-endpoint-btns"><span class="flabel">Подключение</span><span class="btnrow"><button class="btn" id="cat-save-endpoint" type="button">Сохранить адрес</button><button class="btn" id="cat-refresh" type="button">Обновить</button></span></div>' +
-      "</div>" +
-      '<p class="hint">По умолчанию используется адрес этой страницы + /api. Чтобы каталог работал, запустите на сервере <code>node catalog-server.js</code> (или задеплойте <code>catalog-worker.js</code>) — адрес можно вписать вручную. Загрузка идёт от вашего ника.</p>' +
+    const token = ghToken();
+    let html = '<div class="btnrow"><button class="btn" id="cat-refresh" type="button">Обновить</button>' +
+      '<button class="btn" id="cat-gh-settings" type="button">Настройки GitHub</button></div>';
+    html += '<div id="cat-gh-box" hidden class="ws-gh-box">' +
+      '<label class="field"><span class="flabel">Токен GitHub (хранится только в этом браузере, нужен для загрузки; чтение работает без него)</span>' +
+      '<input class="ctl" id="cat-gh-token" type="password" autocomplete="off" placeholder="ghp_…" value="' + esc(token) + '"></label>' +
+      '<div class="btnrow"><button class="btn primary" id="cat-gh-save" type="button">Сохранить токен</button>' +
+      '<button class="btn" id="cat-gh-clear" type="button">Убрать токен</button></div>' +
+      '<p class="hint">Токен нужен, чтобы загружать свои инструменты и категории в общий каталог репозитория <code>' + GH_OWNER + '/' + GH_REPO + '</code>. Он не уходит никуда, кроме api.github.com. Чтение и скачивание работают без токена.</p>' +
+      '</div>' +
       '<label class="field"><span class="flabel">Поиск по каталогу</span><input class="ctl" id="cat-q" type="text" placeholder="название, описание, ник" value="' + esc(catalogQuery) + '"></label>';
     if (catalogBusy) html += '<p class="hint">Загружаю каталог…</p>';
-    else if (catalogError) html += '<p class="hint ws-error">Сервер каталога недоступен: ' + esc(catalogError) + ". Запустите <code>node catalog-server.js</code> или укажите адрес сервера выше.</p>";
+    else if (catalogError) html += '<p class="hint ws-error">Каталог недоступен: ' + esc(catalogError) + '. Попробуйте «Обновить».</p>';
     if (!catalogData) {
-      html += '<p class="hint">Пока данных нет. Нажмите «Обновить» после настройки сервера.</p>';
+      html += '<p class="hint">Пока данных нет.</p>';
     } else {
       const cats = catalogData.categories.filter(function (c) {
         return !q || [c.name, c.note, c.nickname].join(" ").toLowerCase().indexOf(q) >= 0;
@@ -39498,7 +39588,7 @@ var qrcode = function() {
           const done = itemAlready(null, { type: "category", name: c.name });
           html += '<div class="ws-item ws-cat-entry" data-entry="' + esc(c.id) + '" data-type="category">' +
             '<div class="ws-item-head"><strong>' + esc(c.name) + "</strong>" +
-            '<span class="ws-badge">' + (c.toolCount || 0) + " инстр.</span>" +
+            '<span class="ws-badge">' + (c.toolCount || (c.tools ? c.tools.length : 0)) + " инстр.</span>" +
             '<span class="ws-badge ws-badge-kind">ник: ' + esc(c.nickname || "—") + "</span></div>" +
             '<p class="ws-desc">' + esc(c.note || "") + "</p>" +
             '<div class="btnrow ws-actions">' +
@@ -39528,13 +39618,27 @@ var qrcode = function() {
       }
     }
     pane.innerHTML = html;
-    pane.querySelector("#cat-save-endpoint").addEventListener("click", function () {
-      C.setEndpoint(pane.querySelector("#cat-endpoint").value);
-      catalogData = null;
-      loadCatalog(pane, true);
-    });
     pane.querySelector("#cat-refresh").addEventListener("click", function () {
       loadCatalog(pane, true);
+    });
+    const ghBtn = pane.querySelector("#cat-gh-settings");
+    if (ghBtn) ghBtn.addEventListener("click", function () {
+      const box = pane.querySelector("#cat-gh-box");
+      if (box) box.hidden = !box.hidden;
+    });
+    const ghSave = pane.querySelector("#cat-gh-save");
+    if (ghSave) ghSave.addEventListener("click", function () {
+      const val = (pane.querySelector("#cat-gh-token").value || "").trim();
+      storeSet("tools.ghToken", val);
+      toast(val ? "Токен сохранён" : "Токен убран");
+      paintCatalog(pane);
+    });
+    const ghClear = pane.querySelector("#cat-gh-clear");
+    if (ghClear) ghClear.addEventListener("click", function () {
+      storeSet("tools.ghToken", "");
+      const inp = pane.querySelector("#cat-gh-token");
+      if (inp) inp.value = "";
+      toast("Токен убран");
     });
     pane.querySelector("#cat-q").addEventListener("input", function (e) {
       catalogQuery = e.target.value;
