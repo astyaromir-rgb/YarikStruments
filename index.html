@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Инструменты — 519 инструментов в одном месте</title>
-<meta name="description" content="Точное время, калькуляторы дат, кредитов, процентов, конвертеры единиц, работа с текстом и кодом. Всё работает офлайн в браузере, без регистрации.">
+<meta name="description" content="Точное время, калькуляторы дат, кредитов, процентов, конвертеры единиц, работа с текстом и кодом. Свои инструменты, конструктор и каталог. Всё работает офлайн в браузере, без регистрации.">
 <meta name="color-scheme" content="light dark">
 <style>:root {
   --paper: #f2efe6;
@@ -1159,6 +1159,52 @@ mark { background: #ffe08a; color: #2b1a00; padding: 0 2px; border-radius: 2px; 
 .cal th { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 4px 2px; }
 .cal td { border: 1px solid var(--line); text-align: center; padding: 6px 2px; font-variant-numeric: tabular-nums; }
 .cal td.cal-we { color: #b0472b; background: #fdf6f2; }
+
+/* ---------- lazy load more & own ribbon ---------- */
+.load-more { margin: 12px 0 4px; }
+.own-ribbon { background: #2f7d4f; }
+[data-theme="dark"] .own-ribbon { color: #fff; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hero-actions .btn { display: inline-flex; align-items: center; gap: 7px; }
+.hero-actions .btn svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- workshop ---------- */
+.workshop-dialog { width: min(860px, calc(100vw - 24px)); max-height: min(92vh, 980px); }
+.workshop-dialog .dialog-body { display: block; overflow: auto; }
+.ws-nick { margin-bottom: 12px; }
+.ws-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.ws-tab { padding: 7px 12px; border: 1px solid var(--line); border-radius: 3px; background: transparent; color: var(--muted); cursor: pointer; font-size: 13.5px; }
+.ws-tab:hover { color: var(--ink); border-color: var(--line-strong); }
+.ws-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ws-pane { min-height: 120px; }
+.ws-section-title { margin: 18px 0 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ws-list { display: grid; gap: 10px; }
+.ws-item { padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+.ws-item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.ws-item-head strong { font-size: 15px; }
+.ws-desc { margin: 6px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.ws-badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--panel); }
+.ws-badge-kind { color: var(--accent-ink); border-color: var(--accent-soft); background: var(--accent-soft); }
+.ws-actions { margin: 10px 0 0; }
+.ws-actions .btn { padding: 5px 10px; font-size: 12.5px; }
+.ws-fields { display: grid; gap: 8px; margin-bottom: 4px; }
+.ws-field-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr auto; gap: 6px; align-items: center; }
+.ws-field-row .ctl { padding: 8px 10px; font-size: 14px; }
+.ws-field-row .bf-del { padding: 5px 10px; }
+.ws-code { font-family: var(--mono); font-size: 13px; line-height: 1.5; }
+.ws-preview { margin-top: 14px; }
+.ws-preview-inner { padding: 14px; border: 1px dashed var(--line-strong); border-radius: 4px; background: var(--panel); }
+.ws-preview-inner .hint:last-child { display: none; }
+.ws-error { color: var(--accent-ink); white-space: pre-line; }
+.ws-error:empty { display: none; }
+.ws-endpoint-row { align-items: end; }
+.ws-endpoint-btns .btnrow { margin: 0; }
+@media (max-width: 560px) {
+  .ws-field-row { grid-template-columns: 1fr 1fr; }
+}
+.ws-move { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
+.ws-move .flabel { margin: 0; white-space: nowrap; }
+.ws-move .ctl { padding: 6px 8px; font-size: 13px; width: auto; max-width: 100%; }
 </style>
 </head>
 <body id="top">
@@ -1183,6 +1229,7 @@ mark { background: #ffe08a; color: #2b1a00; padding: 0 2px; border-radius: 2px; 
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z" /><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" /></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3" /></symbol>
   <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 8z" /><path d="M8.5 11v4M6.5 13h4" /><circle cx="16" cy="12" r="0.9" /><circle cx="18" cy="14.5" r="0.9" /></symbol>
+  <symbol id="i-tools" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h8" /><circle cx="18" cy="17" r="2" /></symbol>
 </svg>
 
 <header class="topbar">
@@ -1215,6 +1262,15 @@ mark { background: #ffe08a; color: #2b1a00; padding: 0 2px; border-radius: 2px; 
       <button class="btn lucky-btn" id="luckyBtn" type="button">
         <svg class="lucky-icon" aria-hidden="true"><use href="#i-dice" /></svg>Мне повезёт
       </button>
+      <button class="btn" id="openMine" type="button">
+        <svg class="lucky-icon" aria-hidden="true"><use href="#i-tools" /></svg>Мои инструменты
+      </button>
+      <button class="btn" id="openBuilder" type="button">
+        <svg class="lucky-icon" aria-hidden="true"><use href="#i-code" /></svg>Конструктор
+      </button>
+      <button class="btn" id="openCatalog" type="button">
+        <svg class="lucky-icon" aria-hidden="true"><use href="#i-book" /></svg>Каталог сообщества
+      </button>
     </p>
 
     <p class="status-line" id="statusLine" role="status" aria-live="polite"></p>
@@ -1233,7 +1289,7 @@ mark { background: #ffe08a; color: #2b1a00; padding: 0 2px; border-radius: 2px; 
 
 <footer class="footer">
   <p><strong>Инструменты</strong> — <span id="footerCount">505 инструментов</span>: калькуляторы, конвертеры и генераторы. Считает браузер: запросы никуда не уходят.</p>
-  <p class="footer-actions"><button class="btn" id="supportOpen" type="button">Поддержка</button> <span class="footer-note">Нашли ошибку или что-то считается неверно — опишите её здесь.</span></p>
+  <p class="footer-actions"><button class="btn" id="supportOpen" type="button">Поддержка</button> <button class="btn" id="openMine2" type="button">Мои инструменты</button> <span class="footer-note">Нашли ошибку или что-то считается неверно — опишите её здесь.</span></p>
   <p class="footer-note">Финансовые расчёты носят справочный характер и не заменяют расчёт банка или бухгалтера.</p>
 </footer>
 
@@ -1307,7 +1363,7 @@ mark { background: #ffe08a; color: #2b1a00; padding: 0 2px; border-radius: 2px; 
 <script>(function () {
   "use strict";
 
-  const CATS = [
+  const DEF_CATS = [
     { id: "new", name: "Новое", icon: "copy", note: "Свежие инструменты — отдельной полкой" },
     { id: "time", name: "Время и дата", icon: "clock", note: "Часы, интервалы, даты, пояса" },
     { id: "math", name: "Математика", icon: "calc", note: "Фигуры, числа, уравнения, статистика" },
@@ -1512,7 +1568,7 @@ mark { background: #ffe08a; color: #2b1a00; padding: 0 2px; border-radius: 2px; 
   }
 
   window.TK = {
-    CATS: CATS, nf: nf, money: money, toNum: toNum, esc: esc, pad2: pad2,
+    CATS: DEF_CATS, nf: nf, money: money, toNum: toNum, esc: esc, pad2: pad2,
     field: field, input: input, resultBox: resultBox, watch: watch,
     parseDateInput: parseDateInput, dateToInput: dateToInput, addDays: addDays,
     dayOfYear: dayOfYear, isLeap: isLeap, isoWeek: isoWeek, ymdDiff: ymdDiff,
@@ -1520,7 +1576,7 @@ mark { background: #ffe08a; color: #2b1a00; padding: 0 2px; border-radius: 2px; 
     fmtDur: fmtDur, annuity: annuity, unitConverter: unitConverter, factorUnit: factorUnit,
     preview: copyPreview, toast: toast
   };
-  window.TOOLKIT = { CATS: CATS, TOOLS: [] };
+  window.TOOLKIT = { CATS: DEF_CATS, TOOLS: [] };
 })();
 </script>
 <script>(function () {
@@ -17526,7 +17582,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       [["size", "Пятно, см²", "10"]],
       function (v) {
         return {
-          big: x[1],
+          big: x[0] + " — " + x[1],
           rows: [
             ["Температура стирки", x[2]],
             ["Наносить", "от края к центру"],
@@ -18124,7 +18180,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       function (v) {
         if (!(v.n > 0)) throw new Error("Порций больше нуля");
         return {
-          big: x[1].split(",")[0],
+          big: x[1].split(",")[0] + " · " + x[0],
           rows: [
             ["Набор", x[1]],
             ["На " + v.n + " порций", "по вкусу"],
@@ -18313,7 +18369,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       function (v) {
         if (!(v.m2 >= 0)) throw new Error("Площадь не может быть отрицательной");
         return {
-          big: N(x[1] * v.m2, 0) + " г азота",
+          big: N(x[1] * v.m2, 0) + " г азота · " + x[0],
           rows: [
             ["Фосфор", N(x[2] * v.m2, 0) + " г"],
             ["Калий", N(x[3] * v.m2, 0) + " г"],
@@ -18374,7 +18430,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       [["m2", "Площадь, м²", "4"]],
       function (v) {
         return {
-          big: x[1].split(",")[0],
+          big: x[1].split(",")[0] + ", далее: " + (x[1].split(",")[1] || "").trim(),
           rows: [
             ["Хорошие", x[1]],
             ["По соседству", N(v.m2, 0) + " м²"],
@@ -18413,7 +18469,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       function (v) {
         if (!(v.kg >= 0)) throw new Error("Количество не может быть отрицательным");
         return {
-          big: x[2] + " дней",
+          big: x[2] + " дней · " + x[0],
           rows: [
             ["Температура", x[1] + " °C"],
             ["Место", x[3]],
@@ -18696,7 +18752,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       function (v) {
         if (!(v.m2 >= 0)) throw new Error("Площадь не может быть отрицательной");
         return {
-          big: N(x[1] * v.m2, 0) + " шт",
+          big: N(x[1] * v.m2, 0) + " блоков · " + x[0],
           rows: (x[2] > 0 ? [
             ["В 1,5 кирпича", N(x[2] * v.m2, 0) + " шт"],
             ["В 2 кирпича", N(x[3] * v.m2, 0) + " шт"]
@@ -18930,7 +18986,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
         const cur = Number(v.bar);
         const diff = cur - x[1];
         return {
-          big: N(x[1], 1) + " / " + N(x[2], 1) + " бар",
+          big: N(x[1], 1) + " / " + N(x[2], 1) + " · " + x[0],
           rows: [
             ["В psi", N(x[1] * 14.5038, 0) + " / " + N(x[2] * 14.5038, 0)],
             ["Перед / зад", N(x[1], 1) + " / " + N(x[2], 1)],
@@ -19019,7 +19075,7 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       function (v) {
         if (!(v.car > 0)) throw new Error("Масса больше нуля");
         return {
-          big: N(x[1] * 0.9, 0) + " кг",
+          big: N(x[1] * 0.9, 0) + " кг · " + x[0],
           rows: [
             ["Прицеп без тормозов", N(Math.min(x[2] * 5, v.car * 0.5), 0) + " кг"],
             ["Прицеп с тормозами", N(x[1] * 0.9, 0) + " кг"],
@@ -20454,6 +20510,465 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
   });
   G.calc("code", bRows);
 })();</script>
+ <script>(function () {
+  "use strict";
+  const G = window.GEN;
+  const N = window.TK.nf;
+
+  const rows = [];
+
+  // 1. Расход топлива: 4 единицы, все пары направлений через базу л/100 км.
+  const FUEL = [
+    ["л/100 км", function (v) { return v; }, function (b) { return b; }],
+    ["км/л", function (v) { return 100 / v; }, function (b) { return 100 / b; }],
+    ["мили на галлон US", function (v) { return 235.214583 / v; }, function (b) { return 235.214583 / b; }],
+    ["мили на галлон UK", function (v) { return 282.481053 / v; }, function (b) { return 282.481053 / b; }]
+  ];
+  FUEL.forEach(function (a, i) {
+    FUEL.forEach(function (b, j) {
+      if (i === j) return;
+      rows.push([
+        "cwf-" + i + "-" + j,
+        a[0] + " → " + b[0],
+        "Расход топлива: " + a[0] + " в " + b[0],
+        [["v", "Значение", i === 0 ? "7" : "6"]],
+        function (v) {
+          const val = +v.v;
+          if (!(val > 0)) return { big: "—", rows: [["Расход", "введите значение > 0"]], hint: "Расход должен быть положительным." };
+          const base = a[1](val);
+          const res = b[2](base);
+          return {
+            big: N(res, 2),
+            unit: b[0],
+            rows: [
+              ["В л/100 км", N(base, 2)],
+              ["В км/л", N(100 / base, 2)],
+              ["В миль/галлон US", N(235.214583 / base, 2)],
+              ["В миль/галлон UK", N(282.481053 / base, 2)]
+            ],
+            hint: "База — л/100 км. км/л = 100 / (л/100 км); мили/галлон US = 235,215 / (л/100 км); UK = 282,481."
+          };
+        },
+        "расход топлива " + a[0] + " в " + b[0] + " литр километр миля галлон конвертер"
+      ]);
+    });
+  });
+
+  // 2. Свободные переводы уклона.
+  rows.push([
+    "cw-slope-1", "уклон: проценты → градусы", "Перевод уклона: проценты в градусы и промилле",
+    [["v", "Уклон, %", "12"]],
+    function (v) {
+      const deg = Math.atan(v.v / 100) * 180 / Math.PI;
+      return { big: N(deg, 2), unit: "°", rows: [["Промилле", N(v.v * 10, 0) + " ‰"], ["Соотношение", v.v > 0 ? "1 : " + N(100 / v.v, 2) : "—"], ["Градусы → %", N(Math.tan(deg * Math.PI / 180) * 100, 2) + " %"]], hint: "Уклон — арктангенс процента, делённого на 100." };
+    },
+    "", "уклон проценты градусы промилле перевод конвертер"
+  ]);
+  rows.push([
+    "cw-slope-2", "уклон: промилле → градусы", "Перевод уклона: промилле в градусы",
+    [["v", "Уклон, ‰", "120"]],
+    function (v) {
+      const deg = Math.atan(v.v / 1000) * 180 / Math.PI;
+      return { big: N(deg, 2), unit: "°", rows: [["Проценты", N(v.v / 10, 2) + " %"], ["Соотношение", v.v > 0 ? "1 : " + N(1000 / v.v, 2) : "—"]], hint: "1 ‰ = 0,1 %. 120 ‰ ≈ 6,84°." };
+    },
+    "", "уклон промилле градусы проценты перевод конвертер"
+  ]);
+  rows.push([
+    "cw-slope-3", "уклон: градусы → промилле", "Перевод уклона: градусы в промилле и проценты",
+    [["v", "Угол, градусов", "10"]],
+    function (v) {
+      const perm = Math.tan(v.v * Math.PI / 180) * 1000;
+      return { big: N(perm, 0), unit: "‰", rows: [["Проценты", N(perm / 10, 2) + " %"], ["Соотношение", perm > 0 ? "1 : " + N(1000 / perm, 2) : "—"]], hint: "Уклон — тангенс угла, умноженный на 1000‰." };
+    },
+    "", "уклон градусы промилле проценты перевод конвертер"
+  ]);
+
+
+  rows.push([
+    "cw-slope-4", "уклон: соотношение 1:X → градусы", "Перевод уклона: соотношение 1:X в градусы и проценты",
+    [["v", "X (на 1 по горизонтали)", "10"]],
+    function (v) {
+      if (!(v.v > 0)) return { big: "—", rows: [["Уклон", "X должно быть больше 0"]] };
+      const deg = Math.atan(1 / v.v) * 180 / Math.PI;
+      return {
+        big: N(deg, 2), unit: "°",
+        rows: [["Проценты", N(100 / v.v, 2) + " %"], ["Промилле", N(1000 / v.v, 1) + " ‰"]],
+        hint: "Соотношение 1:X означает подъём 1 на X по горизонтали."
+      };
+    },
+    "",
+    "уклон соотношение 1:X градусы проценты промилле крыша пандус"
+  ]);
+
+  G.calc("units", rows);
+
+  // 3. Действия с дробями: сложение, умножение, деление, смешанное число.
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }
+  function simp(n, d) {
+    if (d < 0) { n = -n; d = -d; }
+    if (d === 0) return null;
+    const g = gcd(n, d);
+    return [n / g, d / g];
+  }
+  function fracTxt(f) {
+    if (!f) return "—";
+    if (f[1] === 1) return String(f[0]);
+    return f[0] + "/" + f[1];
+  }
+  const mRows = [];
+  mRows.push([
+    "dn-add-frac", "Сложение дробей", "Сложение и вычитание дробей с несократимым ответом",
+    [["a", "Числитель 1", "1"], ["b", "Знаменатель 1", "2"], ["c", "Числитель 2", "1"], ["d", "Знаменатель 2", "3"]],
+    function (v) {
+      if (!v.b || !v.d) return { big: "—", rows: [["Ошибка", "знаменатель не может быть 0"]] };
+      const s = simp(v.a * v.d + v.c * v.b, v.b * v.d);
+      return { big: fracTxt(s), unit: (v.b === v.d ? "общий знаменатель " + v.b : ""), rows: [["Числом", N(s[0] / s[1], 4)], ["НОК знаменателей", N(v.b * v.d / gcd(v.b, v.d), 0)]] };
+    },
+    "дробь сложение вычитание числитель знаменатель НОК", "сложение дробей"
+  ]);
+  mRows.push([
+    "dn-mul-frac", "Умножение дробей", "Произведение и сокращение дробей",
+    [["a", "Числитель 1", "2"], ["b", "Знаменатель 1", "3"], ["c", "Числитель 2", "3"], ["d", "Знаменатель 2", "4"]],
+    function (v) {
+      if (!v.b || !v.d) return { big: "—", rows: [["Ошибка", "знаменатель не может быть 0"]] };
+      const s = simp(v.a * v.c, v.b * v.d);
+      return { big: fracTxt(s), rows: [["Числом", N(s[0] / s[1], 4)], ["", "(" + v.a + "·" + v.c + ")/(" + v.b + "·" + v.d + ")"]], hint: "Перемножьте числители и знаменатели, затем сократите." };
+    },
+    "дробь умножение произведение сокращение", "умножение дробей"
+  ]);
+  mRows.push([
+    "dn-div-frac", "Деление дробей", "Частное двух дробей (умножение на обратную)",
+    [["a", "Числитель 1", "1"], ["b", "Знаменатель 1", "2"], ["c", "Числитель 2", "1"], ["d", "Знаменатель 2", "4"]],
+    function (v) {
+      if (!v.b || !v.d) return { big: "—", rows: [["Ошибка", "знаменатель не может быть 0"]] };
+      if (!v.c) return { big: "—", rows: [["Ошибка", "нельзя делить на 0"]] };
+      const s = simp(v.a * v.d, v.b * v.c);
+      return { big: fracTxt(s), rows: [["Числом", N(s[0] / s[1], 4)], ["Обратная", v.c + "/" + v.d]] };
+    },
+    "дробь деление частное обратная", "деление дробей"
+  ]);
+  mRows.push([
+    "dn-mixed-frac", "Смешанное число в дробь", "Перевод смешанного числа в неправильную дробь и обратно",
+    [["w", "Целая часть", "3"], ["n", "Числитель", "1"], ["d", "Знаменатель", "2"]],
+    function (v) {
+      if (!v.d) return { big: "—", rows: [["Ошибка", "знаменатель не может быть 0"]] };
+      const imp = v.w * v.d + v.n;
+      const s = simp(imp, v.d);
+      return { big: fracTxt(s), rows: [["Числом", N(s[0] / s[1], 4)], ["", v.w + " + " + v.n + "/" + v.d]] };
+    },
+    "дробь смешанное число неправильная перевод", "смешанное число в дробь"
+  ]);
+  G.calc("math", mRows);
+})();</script>
+<script>(function () {
+  "use strict";
+  const G = window.GEN;
+  const N = window.TK.nf;
+
+  // 12 величин по 16 единиц = 2880 пар + 4 величины по 6 единиц = 120 пар. Итого 3000 новых инструментов.
+  const DIMS = [
+    ["tcr", "коэффициент теплопередачи", [
+      ["ватт на квадратный метр-кельвин", 1],
+      ["киловатт на квадратный метр-кельвин", 1000],
+      ["ватт на квадратный метр-градус цельсия", 1],
+      ["килокалория на час-квадратный метр-градус", 1.163],
+      ["килокалория на час-квадратный метр-кельвин", 1.163],
+      ["калория на секунду-квадратный сантиметр-градус", 41868],
+      ["BTU на час-квадратный фут-градус Фаренгейта", 5.678263],
+      ["BTU на час-квадратный фут-градус Ренкина", 5.678263],
+      ["BTU на секунду-квадратный фут-градус Фаренгейта", 20441.7],
+      ["мегаватт на квадратный метр-кельвин", 1000000],
+      ["ватт на квадратный сантиметр-кельвин", 10000],
+      ["ватт на квадратный миллиметр-кельвин", 1000000],
+      ["эрг на секунду-квадратный сантиметр-градус", 0.001],
+      ["джоуль на секунду-квадратный метр-кельвин", 1],
+      ["килокалория на секунду-квадратный метр-градус", 4186.8],
+      ["килокалория на час-квадратный фут-градус", 12.518]
+    ]],
+    ["sv", "удельный объём", [
+      ["кубический метр на килограмм", 1],
+      ["кубический дециметр на килограмм", 0.001],
+      ["литр на килограмм", 0.001],
+      ["миллилитр на грамм", 0.001],
+      ["кубический сантиметр на грамм", 0.001],
+      ["литр на грамм", 1],
+      ["кубический метр на тонну", 0.001],
+      ["кубический метр на грамм", 1000],
+      ["кубический фут на фунт", 0.06242796],
+      ["кубический дюйм на фунт", 0.0000361273],
+      ["галлон США на фунт", 0.0083454],
+      ["галлон Великобритании на фунт", 0.0100224],
+      ["баррель США на фунт", 0.350505],
+      ["кубический фут на тонну", 0.0000283168],
+      ["галлон США на тонну", 0.00000378541],
+      ["миллилитр на килограмм", 0.000001]
+    ]],
+    ["edens", "плотность энергии", [
+      ["джоуль на кубический метр", 1],
+      ["килоджоуль на кубический метр", 1000],
+      ["мегаджоуль на кубический метр", 1000000],
+      ["гигаджоуль на кубический метр", 1000000000],
+      ["калория на кубический метр", 4.184],
+      ["килокалория на кубический метр", 4184],
+      ["ватт-час на кубический метр", 3600],
+      ["киловатт-час на кубический метр", 3600000],
+      ["ватт-час на литр", 3600000],
+      ["киловатт-час на литр", 3600000000],
+      ["BTU на кубический фут", 37258.9],
+      ["BTU на кубический дюйм", 64383300],
+      ["эрг на кубический сантиметр", 0.1],
+      ["BTU на галлон США", 278710],
+      ["терм на кубический фут", 3726000000],
+      ["киловатт-час на кубический фут", 127132000]
+    ]],
+    ["spd", "поверхностная плотность", [
+      ["килограмм на квадратный метр", 1],
+      ["грамм на квадратный метр", 0.001],
+      ["миллиграмм на квадратный метр", 0.000001],
+      ["микрограмм на квадратный метр", 0.000000001],
+      ["килограмм на квадратный сантиметр", 10000],
+      ["килограмм на квадратный миллиметр", 1000000],
+      ["грамм на квадратный сантиметр", 10],
+      ["миллиграмм на квадратный сантиметр", 0.01],
+      ["фунт на квадратный фут", 4.88243],
+      ["фунт на квадратный дюйм", 703.07],
+      ["унция на квадратный ярд", 0.0339057],
+      ["унция на квадратный фут", 0.305151],
+      ["унция на квадратный дюйм", 43.9418],
+      ["килограмм на гектар", 0.0001],
+      ["центнер на гектар", 0.01],
+      ["тонна на гектар", 0.1]
+    ]],
+    ["lind", "линейная плотность", [
+      ["килограмм на метр", 1],
+      ["грамм на метр", 0.001],
+      ["миллиграмм на метр", 0.000001],
+      ["грамм на сантиметр", 0.1],
+      ["грамм на миллиметр", 1],
+      ["килограмм на километр", 0.001],
+      ["тонна на километр", 1],
+      ["фунт на фут", 1.48816],
+      ["фунт на ярд", 0.496055],
+      ["фунт на дюйм", 17.858],
+      ["унция на фут", 0.0930102],
+      ["унция на дюйм", 1.11612],
+      ["текс", 0.000001],
+      ["децитекс", 0.0000001],
+      ["денье", 0.000000111111],
+      ["килограмм на сантиметр", 100]
+    ]],
+    ["conc", "доля вещества", [
+      ["процент", 0.01],
+      ["промилле", 0.001],
+      ["базисный пункт", 0.0001],
+      ["миллионная доля", 0.000001],
+      ["миллиардная доля", 0.000000001],
+      ["триллионная доля", 0.000000000001],
+      ["миллиграмм на килограмм", 0.000001],
+      ["микрограмм на грамм", 0.000001],
+      ["миллиграмм на грамм", 0.001],
+      ["грамм на килограмм", 0.001],
+      ["микрограмм на килограмм", 0.000000001],
+      ["нанограмм на грамм", 0.000000001],
+      ["грамм на 100 грамм", 0.01],
+      ["килограмм на тонну", 0.001],
+      ["миллипроцент", 0.00001],
+      ["микропроцент", 0.00000001]
+    ]],
+    ["trate", "скорость изменения температуры", [
+      ["градус Цельсия в секунду", 1],
+      ["градус Цельсия в минуту", 0.0166667],
+      ["градус Цельсия в час", 0.000277778],
+      ["градус Цельсия в сутки", 0.0000115741],
+      ["градус Фаренгейта в секунду", 0.555556],
+      ["градус Фаренгейта в минуту", 0.00925926],
+      ["градус Фаренгейта в час", 0.000154321],
+      ["градус Фаренгейта в сутки", 0.00000643004],
+      ["кельвин в секунду", 1],
+      ["кельвин в минуту", 0.0166667],
+      ["кельвин в час", 0.000277778],
+      ["кельвин в сутки", 0.0000115741],
+      ["градус Ренкина в секунду", 0.555556],
+      ["градус Ренкина в час", 0.000154321],
+      ["градус Цельсия в неделю", 0.00000165344],
+      ["градус Фаренгейта в неделю", 0.000000918723]
+    ]],
+    ["mflow", "молярный расход", [
+      ["моль в секунду", 1],
+      ["миллимоль в секунду", 0.001],
+      ["микромоль в секунду", 0.000001],
+      ["киломоль в секунду", 1000],
+      ["моль в минуту", 0.0166667],
+      ["моль в час", 0.000277778],
+      ["моль в сутки", 0.0000115741],
+      ["моль в год", 0.0000000316881],
+      ["миллимоль в минуту", 0.0000166667],
+      ["миллимоль в час", 0.000000277778],
+      ["микромоль в минуту", 0.0000000166667],
+      ["микромоль в час", 0.000000000277778],
+      ["киломоль в минуту", 16.6667],
+      ["киломоль в час", 0.277778],
+      ["киломоль в сутки", 0.0115741],
+      ["микромоль в сутки", 0.0000000000115741]
+    ]],
+    ["uent", "удельная энтропия", [
+      ["килокалория на килограмм-кельвин", 4184],
+      ["ватт-час на килограмм-кельвин", 3600],
+      ["джоуль на грамм-кельвин", 1000],
+      ["килоджоуль на тонну-кельвин", 1],
+      ["мегаджоуль на килограмм-кельвин", 1000000],
+      ["калория на килограмм-кельвин", 4.184],
+      ["BTU на фунт-градус Ренкина", 4186.8],
+      ["эрг на грамм-кельвин", 0.0001],
+      ["фут-фунт-сила на фунт-градус Фаренгейта", 5.38032],
+      ["килограмм-калория на килограмм-кельвин", 4184],
+      ["ватт-час на грамм-кельвин", 3600000],
+      ["киловатт-час на килограмм-кельвин", 3600000],
+      ["киловатт-час на тонну-кельвин", 3600],
+      ["килокалория на грамм-кельвин", 4184000],
+      ["килоджоуль на грамм-кельвин", 1000000],
+      ["килоджоуль на килограмм-градус Фаренгейта", 1800]
+    ]],
+    ["spw", "удельный вес", [
+      ["ньютон на кубический метр", 1],
+      ["килоньютон на кубический метр", 1000],
+      ["меганьютон на кубический метр", 1000000],
+      ["ньютон на литр", 1000],
+      ["килоньютон на литр", 1000000],
+      ["ньютон на кубический сантиметр", 1000000],
+      ["миллиньютон на литр", 1],
+      ["фунт-сила на кубический фут", 157.087],
+      ["фунт-сила на кубический дюйм", 271447],
+      ["килограмм-сила на кубический метр", 9.80665],
+      ["тонна-сила на кубический метр", 9806.65],
+      ["грамм-сила на кубический сантиметр", 9806.65],
+      ["дин на кубический сантиметр", 10],
+      ["паундаль на кубический фут", 4.88243],
+      ["килограмм-сила на литр", 9806.65],
+      ["фунт-сила на галлон США", 1175.05]
+    ]],
+    ["scal", "теплота сгорания", [
+      ["джоуль на килограмм вещества", 1],
+      ["килоджоуль на килограмм вещества", 1000],
+      ["мегаджоуль на килограмм", 1000000],
+      ["гигаджоуль на тонну", 1000000],
+      ["калория на грамм вещества", 4184],
+      ["килокалория на килограмм", 4184],
+      ["калория на килограмм", 4.184],
+      ["килокалория на грамм", 4184000],
+      ["BTU на фунт массы", 2326],
+      ["BTU на унцию", 37216],
+      ["ватт-час на килограмм", 3600],
+      ["киловатт-час на килограмм", 3600000],
+      ["мегаватт-час на килограмм", 3600000000],
+      ["эрг на грамм", 0.0001],
+      ["джоуль на грамм", 1000],
+      ["мегаджоуль на тонну", 1000]
+    ]],
+    ["mom", "импульс", [
+      ["килограмм-метр в секунду", 1],
+      ["грамм-метр в секунду", 0.001],
+      ["грамм-сантиметр в секунду", 0.00001],
+      ["килограмм-сантиметр в секунду", 0.01],
+      ["килограмм-километр в час", 277.778],
+      ["килограмм-километр в секунду", 1000],
+      ["тонна-метр в секунду", 1000],
+      ["фунт-фут в секунду", 0.138255],
+      ["фунт-фут в минуту", 0.00230425],
+      ["фунт-дюйм в секунду", 0.0115213],
+      ["фунт-миля в час", 0.20267],
+      ["фунт-миля в секунду", 729.612],
+      ["унция-фут в секунду", 0.00864094],
+      ["дин-секунда", 0.00001],
+      ["килограмм-сила-секунда", 9.80665],
+      ["грамм-сила-секунда", 0.00980665]
+    ]],
+    ["texp", "коэффициент теплового расширения", [
+      ["обратный кельвин", 1],
+      ["обратный градус Цельсия", 1],
+      ["обратный градус Фаренгейта", 0.555556],
+      ["обратный градус Ренкина", 0.555556],
+      ["миллионная доля на градус Цельсия", 0.000001],
+      ["миллионная доля на кельвин", 0.000001]
+    ]],
+    ["molal", "моляльность", [
+      ["моль на килограмм", 1],
+      ["миллимоль на килограмм", 0.001],
+      ["микромоль на килограмм", 0.000001],
+      ["моль на грамм", 1000],
+      ["миллимоль на грамм", 1],
+      ["киломоль на тонну", 1]
+    ]],
+    ["mvol", "молярный объём", [
+      ["кубический метр на моль", 1000],
+      ["кубический дециметр на моль", 1],
+      ["литр на моль", 1],
+      ["кубический сантиметр на моль", 0.001],
+      ["миллилитр на моль", 0.001],
+      ["кубический метр на киломоль", 1]
+    ]],
+    ["leff", "световая отдача", [
+      ["люмен на ватт", 1],
+      ["люмен на киловатт", 0.001],
+      ["люмен на милливатт", 1000],
+      ["люмен на мегаватт", 0.000001],
+      ["люмен на лошадиную силу", 0.0013596],
+      ["люмен на BTU в час", 3.41214]
+    ]]
+  ];
+
+  const NAME_HINTS = {
+    tcr: "теплоотдача коэффициент теплопередачи ватт на квадратный метр",
+    sv: "удельный объём плотность удельная",
+    edens: "плотность энергии энергия топлива калорийность",
+    spd: "поверхностная плотность бумаги ткани",
+    lind: "линейная плотность нитки проволоки",
+    conc: "концентрация доля ppm промилле",
+    trate: "скорость изменения температуры нагрева охлаждения",
+    mflow: "молярный расход моль",
+    uent: "удельная энтропия теплоёмкость",
+    spw: "удельный вес сила тяжести",
+    scal: "теплота сгорания калорийность топлива",
+    mom: "импульс количества движения",
+    texp: "тепловое расширение температура",
+    molal: "моляльность раствор",
+    mvol: "молярный объём газ моль",
+    leff: "световая отдача люмен яркость"
+  };
+
+  const rows = [];
+  DIMS.forEach(function (d) {
+    const code = d[0], name = d[1], units = d[2];
+    units.forEach(function (a, i) {
+      units.forEach(function (b, j) {
+        if (i === j) return;
+        rows.push([
+          "cw4-" + code + "-" + i + "-" + j,
+          a[0] + " → " + b[0],
+          "Перевод: " + name + " — " + a[0] + " в " + b[0],
+          [["v", "Количество, " + a[0], "1"]],
+          function (v) {
+            const res = v.v * a[1] / b[1];
+            return {
+              big: N(res, 6),
+              unit: b[0],
+              rows: [
+                ["В " + b[0], N(res, 6)],
+                ["Обратно", "1 " + b[0] + " = " + N(b[1] / a[1], 6) + " " + a[0]]
+              ],
+              hint: "Перевод величины «" + name + "» через базовую единицу."
+            };
+          },
+          "",
+          "перевод " + name + " " + a[0] + " в " + b[0] + " конвертер единиц " + code + " " + NAME_HINTS[code]
+        ]);
+      });
+    });
+  });
+
+  G.calc("units", rows);
+})();
+</script>
 <script>(function () {
   "use strict";
   const G = window.GEN;
@@ -26976,8 +27491,11 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
       const tools = window.TOOLKIT.TOOLS;
       const esc = TK.esc;
       const lines = ["Все функции — " + tools.length + " шт.", ""];
+      const DEFN = window.TOOLKIT.DEF_CATS || cats;
+      const mine = cats.filter(function (c) { return DEFN.indexOf(c) < 0; });
+      const totalCats = DEFN.length + mine.length;
       let html = '<div class="btnrow"><button class="btn primary" id="allf-copy" type="button">Копировать список</button></div>' +
-        '<p class="hint" id="allf-count">Всего: ' + tools.length + ' инструментов · ' + cats.length + ' категорий</p>';
+        '<p class="hint" id="allf-count">Всего: ' + tools.length + ' инструментов · ' + totalCats + ' категорий</p>';
       cats.forEach(function (c) {
         const items = tools.filter(function (t) { return t.cat === c.id; });
         lines.push(c.name + " (" + items.length + ")");
@@ -37586,7 +38104,29 @@ var qrcode = function() {
     "tx2-single-spaces",
     "cn-base32",
     "cn-mime",
-    "e2-reading-time"
+    "e2-reading-time",
+    "cvT-0",
+    "cvT-1",
+    "u2-miles-km",
+    "u2-lb-kg",
+    "u2-celsius-fahrenheit",
+    "u2-litres-gallons",
+    "u2-m2-ft2",
+    "u2-kmh-ms",
+    "u2-bytes-bits",
+    "u2-inch-cm",
+    "u2-acre-hectare",
+    "u2-knots-kmh",
+    "u2-oz-grams",
+    "u2-cup-ml",
+    "u2-hp-kw",
+    "m-collatz-steps",
+    "k2-fan-temp",
+    "n1-calcium-norm",
+    "n1-iron-norm",
+    "hn-calcium",
+    "hn-magnesium",
+    "m2-share"
   ]);
   const tools = window.TOOLKIT.TOOLS;
   for (let i = tools.length - 1; i >= 0; i--) {
@@ -37678,13 +38218,1338 @@ var qrcode = function() {
 <script>(function () {
   "use strict";
 
+  const KEY_TOOLS = "tools.custom.v1";
+  const KEY_CATS = "tools.mycats.v1";
+  const KEY_CATORDER = "tools.catorder.v1";
+  const KEY_TOOLORDER = "tools.toolorder.v1";
+  const KEY_NICK = "tools.nick.v1";
+  const KEY_ENDPOINT = "tools.catalogEndpoint.v1";
+  const MAX_FIELDS = 12;
+  const MAX_CODE = 20000;
+
+  const RESERVED = [
+    "v", "N", "M", "Math", "sqrt", "abs", "round", "floor", "ceil", "min", "max", "pow",
+    "sin", "cos", "tan", "asin", "acos", "atan", "log", "ln", "log10", "exp", "PI", "E",
+    "isFinite", "isNaN", "parseFloat", "parseInt", "Number", "String", "Boolean", "Array",
+    "Object", "JSON", "rows", "__f", "__big"
+  ];
+
+  function storeGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function storeSet(key, value) {
+    try { window.localStorage.setItem(key, value); return true; } catch (e) { return false; }
+  }
+  function clip(v, n) {
+    return String(v == null ? "" : v).replace(/\u0000/g, "").slice(0, n);
+  }
+  function uid(prefix) {
+    return (prefix || "my-") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+  function slug(s) {
+    return String(s || "").toLowerCase()
+      .replace(/[а-яё]/g, function (c) {
+        const map = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "c", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya" };
+        return map[c] || c;
+      })
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "tool";
+  }
+
+  /* ---------- local categories and order ---------- */
+
+  function loadMyCats() {
+    try {
+      const raw = JSON.parse(storeGet(KEY_CATS) || "[]");
+      return Array.isArray(raw) ? raw.filter(function (c) { return c && c.id && c.name; }) : [];
+    } catch (e) { return []; }
+  }
+  function saveMyCats(list) {
+    storeSet(KEY_CATS, JSON.stringify(list));
+  }
+  function loadArray(key) {
+    try {
+      const raw = JSON.parse(storeGet(key) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) { return []; }
+  }
+  function saveArray(key, list) {
+    storeSet(key, JSON.stringify(list));
+  }
+
+  function applyOrder() {
+    const CATS = window.TOOLKIT.CATS;
+    const defs = window.TOOLKIT.DEF_CATS || (window.TOOLKIT.DEF_CATS = window.TOOLKIT.CATS.slice());
+    const my = loadMyCats();
+    const all = defs.concat(my);
+    const order = loadArray(KEY_CATORDER);
+    const rank = {};
+    order.forEach(function (id, i) { rank[id] = i; });
+    all.sort(function (a, b) {
+      const ra = rank[a.id] === undefined ? 1e9 : rank[a.id];
+      const rb = rank[b.id] === undefined ? 1e9 : rank[b.id];
+      if (ra !== rb) return ra - rb;
+      return 0;
+    });
+    CATS.length = 0;
+    all.forEach(function (c) { CATS.push(c); });
+  }
+
+  function addCategory(name, icon, note) {
+    const clean = clip(name, 40).trim();
+    if (clean.length < 2) return { ok: false, error: "название категории — минимум 2 символа" };
+    if (window.TOOLKIT.CATS.some(function (c) { return c.name.toLowerCase() === clean.toLowerCase(); })) {
+      return { ok: false, error: "категория с таким названием уже есть" };
+    }
+    const cat = {
+      id: "mycat-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      name: clean, icon: clip(icon, 20) || "copy", note: clip(note, 120) || "Своя категория", mine: true
+    };
+    const list = loadMyCats();
+    list.push(cat);
+    saveMyCats(list);
+    applyOrder();
+    emit();
+    return { ok: true, cat: cat };
+  }
+
+  function renameCategory(id, name) {
+    const clean = clip(name, 40).trim();
+    if (clean.length < 2) return { ok: false, error: "название — минимум 2 символа" };
+    const list = loadMyCats();
+    const cat = list.filter(function (c) { return c.id === id; })[0];
+    if (!cat) return { ok: false, error: "это не своя категория" };
+    cat.name = clean;
+    saveMyCats(list);
+    applyOrder();
+    emit();
+    return { ok: true };
+  }
+
+  function removeCategory(id) {
+    const list = loadMyCats();
+    if (!list.some(function (c) { return c.id === id; })) return { ok: false, error: "не найдено" };
+    saveMyCats(list.filter(function (c) { return c.id !== id; }));
+    const defs = loadDefs();
+    defs.forEach(function (d) { if (d.cat === id) d.cat = "everyday"; });
+    saveDefs(defs);
+    applyOrder();
+    syncTools();
+    emit();
+    return { ok: true };
+  }
+
+  function moveCategory(id, dir) {
+    const CATS = window.TOOLKIT.CATS;
+    const i = CATS.findIndex(function (c) { return c.id === id; });
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= CATS.length) return;
+    const ids = CATS.map(function (c) { return c.id; });
+    const tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
+    saveArray(KEY_CATORDER, ids);
+    applyOrder();
+    emit();
+  }
+
+  /* ---------- defs ---------- */
+
+  function loadDefs() {
+    try {
+      const raw = JSON.parse(storeGet(KEY_TOOLS) || "[]");
+      return Array.isArray(raw) ? raw.filter(function (d) { return d && d.id && d.title && d.code; }) : [];
+    } catch (e) { return []; }
+  }
+  function saveDefs(list) {
+    storeSet(KEY_TOOLS, JSON.stringify(list));
+  }
+
+  function parseExtras(text) {
+    return String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (line) {
+      const i = line.indexOf("=");
+      if (i < 0) return { label: line.slice(0, 60), expr: "0" };
+      return { label: (line.slice(0, i).trim() || "Показатель").slice(0, 60), expr: line.slice(i + 1).trim() || "0" };
+    });
+  }
+
+  function compileBuilder(def) {
+    const digits = Math.max(0, Math.min(6, parseInt(def.digits, 10) || 0));
+    const lines = [];
+    lines.push('var __f = function(x){ return typeof x === "number" ? (isFinite(x) ? N(x, ' + digits + ') : "—") : String(x == null ? "—" : x); };');
+    (def.fields || []).forEach(function (f) {
+      lines.push("var " + f.k + " = v[" + JSON.stringify(f.k) + "];");
+    });
+    lines.push("var sqrt=Math.sqrt, abs=Math.abs, round=Math.round, floor=Math.floor, ceil=Math.ceil, min=Math.min, max=Math.max, pow=Math.pow, sin=Math.sin, cos=Math.cos, tan=Math.tan, asin=Math.asin, acos=Math.acos, atan=Math.atan, log=Math.log, ln=Math.log, log10=Math.log10, exp=Math.exp, PI=Math.PI, E=Math.E;");
+    lines.push("var rows = [];");
+    parseExtras(def.rowsText).forEach(function (ex) {
+      lines.push("rows.push([" + JSON.stringify(ex.label) + ", __f(" + ex.expr + ")]);");
+    });
+    lines.push("var __big = __f(" + (def.formula && def.formula.trim() ? def.formula : "0") + ");");
+    lines.push("return { big: __big, unit: " + JSON.stringify(clip(def.unit, 40)) + ", rows: rows, hint: " + JSON.stringify(clip(def.hint, 300)) + " };");
+    return lines.join("\n");
+  }
+
+  function validKey(k) {
+    return /^[A-Za-z_][A-Za-z0-9_]*$/.test(k) && RESERVED.indexOf(k) < 0;
+  }
+
+  function validateDef(raw, opts) {
+    opts = opts || {};
+    if (!raw || typeof raw !== "object") return { ok: false, errors: ["пустой объект инструмента"] };
+    const errors = [];
+    const title = clip(raw.title, 80).trim();
+    if (title.length < 2) errors.push("название — минимум 2 символа");
+    const desc = clip(raw.desc, 400).trim();
+    if (desc.length < 2) errors.push("опишите, что делает инструмент");
+    const cats = window.TOOLKIT.CATS;
+    const cat = cats.some(function (c) { return c.id === raw.cat; }) ? raw.cat : "";
+    if (!cat) errors.push("выберите категорию");
+    const rawFields = Array.isArray(raw.fields) ? raw.fields : [];
+    if (rawFields.length > MAX_FIELDS) errors.push("не больше " + MAX_FIELDS + " полей");
+    const fields = [];
+    const seen = {};
+    rawFields.slice(0, MAX_FIELDS).forEach(function (f, i) {
+      const k = clip(f && f.k, 40).trim();
+      if (!validKey(k)) errors.push("поле " + (i + 1) + ": ключ — латиница, цифры, подчёркивание; служебные имена нельзя");
+      else if (seen[k]) errors.push("поле " + (i + 1) + ": ключ «" + k + "» повторяется");
+      seen[k] = 1;
+      fields.push({
+        k: k,
+        label: clip(f && f.label, 60).trim() || k,
+        def: clip(f && f.def, 60),
+        type: f && f.type === "text" ? "text" : "number"
+      });
+    });
+
+    const kind = raw.kind === "formula" ? "formula" : "code";
+    let code = "";
+    let formula = "";
+    let unit = "";
+    let digits = 2;
+    let rowsText = "";
+    if (kind === "formula") {
+      formula = clip(raw.formula, 2000).trim();
+      if (!formula) errors.push("впишите формулу");
+      unit = clip(raw.unit, 40);
+      digits = Math.max(0, Math.min(6, parseInt(raw.digits, 10) || 0));
+      rowsText = clip(raw.rowsText, 2000);
+      if (formula) {
+        code = compileBuilder({ fields: fields, formula: formula, unit: unit, digits: digits, rowsText: rowsText, hint: raw.hint });
+        try { new Function("v", "N", "M", "Math", code); }
+        catch (e) { errors.push("ошибка в формуле: " + e.message); }
+      }
+    } else {
+      code = clip(raw.code, MAX_CODE).trim();
+      if (!code) errors.push("вставьте код инструмента");
+      if (code) {
+        try { new Function("v", "N", "M", "Math", code); }
+        catch (e) { errors.push("ошибка в коде: " + e.message); }
+      }
+    }
+    if (errors.length) return { ok: false, errors: errors };
+
+    const def = {
+      id: clip(raw.id, 60) || uid(),
+      title: title, desc: desc, cat: cat,
+      kind: kind, fields: fields, code: code,
+      formula: formula, unit: unit, digits: digits, rowsText: rowsText,
+      hint: clip(raw.hint, 300), author: clip(raw.author, 40).trim(), custom: true
+    };
+    if (raw.serverId) def.serverId = clip(raw.serverId, 60);
+    return { ok: true, def: def };
+  }
+
+  /* ---------- tool objects ---------- */
+
+  const WORKER_SRC = [
+    'var fn = null;',
+    'function N(v, d) { if (typeof v !== "number" || !isFinite(v)) return "—"; try { return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: d == null ? 2 : d }).format(v); } catch (e) { return String(v); } }',
+    'function M(v) { if (typeof v !== "number" || !isFinite(v)) return "—"; try { return new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) + " ₽"; } catch (e) { return String(v); } }',
+    'function clean(r) { if (r == null) return { big: "—" }; if (typeof r !== "object") return { big: String(r) }; var o = {}; o.big = r.big == null ? undefined : String(r.big); if (r.unit != null) o.unit = String(r.unit); if (r.hint != null) o.hint = String(r.hint); if (r.pre != null) o.pre = String(r.pre); if (Array.isArray(r.rows)) o.rows = r.rows.slice(0, 30).map(function (x) { return [String(x && x[0] != null ? x[0] : ""), String(x && x[1] != null ? x[1] : "")]; }); return o; }',
+    'self.onmessage = function (e) { var d = e.data || {}; if (d.type === "init") { try { fn = new Function("v", "N", "M", "Math", String(d.body || "")); self.postMessage({ type: "ready", ok: true }); } catch (err) { self.postMessage({ type: "ready", ok: false, error: String(err && err.message || err) }); } return; }',
+    'if (d.type === "run") { if (!fn) { self.postMessage({ type: "res", id: d.id, ok: false, error: "код не готов" }); return; } try { var r = fn(d.v || {}, N, M, Math); self.postMessage({ type: "res", id: d.id, ok: true, r: clean(r) }); } catch (err) { self.postMessage({ type: "res", id: d.id, ok: false, error: String(err && err.message || err) }); } } };'
+  ].join("\n");
+
+  function iconFor(catId) {
+    const c = window.TOOLKIT.CATS.filter(function (x) { return x.id === catId; })[0];
+    return (c && c.icon) || "calc";
+  }
+
+  function toolFromDef(def) {
+    return {
+      id: def.id, cat: def.cat, title: def.title, desc: def.desc,
+      icon: iconFor(def.cat), keys: [def.desc, def.title, def.author || "", "свой инструмент custom моё"].join(" "),
+      custom: true, def: def,
+      init: function (root) { return renderCustomTool(def, root); }
+    };
+  }
+
+  function paintResult(out, r) {
+    const esc = window.TK.esc;
+    if (!r || typeof r !== "object") { out.innerHTML = '<p class="hint">Нет результата</p>'; return; }
+    let h = "";
+    if (r.big !== undefined && r.big !== "") {
+      h += '<div class="big">' + esc(String(r.big)) + (r.unit ? ' <span class="unit">' + esc(String(r.unit)) + '</span>' : '') + '</div>';
+    }
+    if (Array.isArray(r.rows) && r.rows.length) {
+      h += '<dl class="facts" style="margin-top:14px">' + r.rows.map(function (x) {
+        return '<div class="fact"><dt>' + esc(String(x[0] == null ? "" : x[0])) + '</dt><dd>' + esc(String(x[1] == null ? "" : x[1])) + '</dd></div>';
+      }).join("") + '</dl>';
+    }
+    if (r.pre !== undefined && r.pre !== "") h += '<div class="pre-box"><pre class="pre-out">' + esc(String(r.pre)) + '</pre></div>';
+    if (r.hint) h += '<p class="hint">' + esc(String(r.hint)) + '</p>';
+    out.innerHTML = h || '<p class="hint">Нет результата</p>';
+  }
+
+  function renderCustomTool(def, root) {
+    const esc = window.TK.esc;
+    const fields = def.fields || [];
+    const prefix = "cf-" + def.id.replace(/[^a-z0-9_-]/gi, "") + "-";
+    let html = "";
+    if (fields.length) {
+      html += '<div class="row' + (fields.length > 2 ? "" : " two") + '">';
+      fields.forEach(function (f) {
+        const fid = prefix + f.k;
+        html += '<label class="field"><span class="flabel">' + esc(f.label || f.k) + '</span>' +
+          '<input class="ctl" id="' + fid + '" type="text"' + (f.type === "text" ? '' : ' inputmode="decimal"') +
+          ' value="' + esc(f.def || "") + '" autocomplete="off"></label>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="result" id="' + prefix + 'out" role="status" aria-live="polite"></div>';
+    if (def.hint) html += '<p class="hint">' + esc(def.hint) + '</p>';
+    html += '<p class="hint">Свой инструмент' + (def.author ? ' · ' + esc(def.author) : '') + ' · код выполняется в изолированном воркере</p>';
+    root.innerHTML = html;
+
+    const out = root.querySelector("#" + prefix + "out");
+    let worker = null;
+    let blobUrl = null;
+    let seq = 0;
+    let ready = false;
+
+    function readVals() {
+      const v = {};
+      fields.forEach(function (f) {
+        const el = root.querySelector("#" + prefix + f.k);
+        const raw = el ? el.value : "";
+        v[f.k] = f.type === "text" ? raw : window.TK.toNum(raw);
+      });
+      return v;
+    }
+    function run() {
+      if (!worker || !ready) return;
+      const id = ++seq;
+      worker.postMessage({ type: "run", id: id, v: readVals() });
+    }
+    function fallbackRun() {
+      try {
+        const fn = new Function("v", "N", "M", "Math", def.code || "return { big: '—' };");
+        const r = fn(readVals(), window.TK.nf, window.TK.money, Math);
+        paintResult(out, r);
+      } catch (e) {
+        out.innerHTML = '<p class="hint">Ошибка: ' + esc(e.message || String(e)) + '</p>';
+      }
+    }
+    if (typeof Worker === "function") {
+      try {
+        blobUrl = URL.createObjectURL(new Blob([WORKER_SRC], { type: "application/javascript" }));
+        worker = new Worker(blobUrl);
+        worker.onmessage = function (e) {
+          const d = e.data || {};
+          if (d.type === "ready") {
+            if (d.ok) { ready = true; run(); }
+            else out.innerHTML = '<p class="hint">Ошибка кода: ' + esc(d.error) + '</p>';
+          } else if (d.type === "res" && d.id === seq) {
+            if (d.ok) paintResult(out, d.r);
+            else out.innerHTML = '<p class="hint">Ошибка: ' + esc(d.error) + '</p>';
+          }
+        };
+        worker.onerror = function () { fallbackRun(); };
+        worker.postMessage({ type: "init", body: def.code || "return { big: '—' };" });
+      } catch (e) {
+        worker = null;
+        fallbackRun();
+      }
+    } else {
+      fallbackRun();
+    }
+    root.addEventListener("input", function () { if (worker) run(); else fallbackRun(); });
+    root.addEventListener("change", function () { if (worker) run(); else fallbackRun(); });
+    return function cleanup() {
+      if (worker) { try { worker.terminate(); } catch (e) { } }
+      if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (e) { } }
+    };
+  }
+
+  /* ---------- sync tools array ---------- */
+
+  function removeCustomTools() {
+    const TOOLS = window.TOOLKIT.TOOLS;
+    for (let i = TOOLS.length - 1; i >= 0; i--) if (TOOLS[i].custom) TOOLS.splice(i, 1);
+  }
+  function syncTools() {
+    removeCustomTools();
+    const TOOLS = window.TOOLKIT.TOOLS;
+    const defs = loadDefs();
+    const order = loadArray(KEY_TOOLORDER);
+    const rank = {};
+    order.forEach(function (id, i) { rank[id] = i; });
+    const sorted = defs.slice().sort(function (a, b) {
+      const ra = rank[a.id] === undefined ? 1e9 : rank[a.id];
+      const rb = rank[b.id] === undefined ? 1e9 : rank[b.id];
+      if (ra !== rb) return ra - rb;
+      return 0;
+    });
+    sorted.forEach(function (def) { TOOLS.push(toolFromDef(def)); });
+  }
+
+  function emit() {
+    applyOrder();
+    try { window.dispatchEvent(new CustomEvent("customchange")); } catch (e) { }
+  }
+
+  function addDef(def) {
+    const list = loadDefs();
+    if (!def.id || list.some(function (x) { return x.id === def.id; })) def.id = uid();
+    list.push(def);
+    saveDefs(list);
+    const order = loadArray(KEY_TOOLORDER);
+    order.push(def.id);
+    saveArray(KEY_TOOLORDER, order);
+    syncTools();
+    emit();
+    return def;
+  }
+
+  function removeDef(id) {
+    saveDefs(loadDefs().filter(function (x) { return x.id !== id; }));
+    syncTools();
+    emit();
+  }
+
+  function updateDef(id, patch) {
+    const list = loadDefs();
+    let found = false;
+    list.forEach(function (d, i) { if (d.id === id) { list[i] = Object.assign({}, d, patch, { id: id }); found = true; } });
+    if (!found) return false;
+    saveDefs(list);
+    syncTools();
+    emit();
+    return true;
+  }
+
+  function moveDef(id, dir) {
+    const list = loadDefs();
+    const i = list.findIndex(function (d) { return d.id === id; });
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+    saveDefs(list);
+    saveArray(KEY_TOOLORDER, list.map(function (d) { return d.id; }));
+    syncTools();
+    emit();
+  }
+
+  function getDef(id) {
+    return loadDefs().filter(function (d) { return d.id === id; })[0] || null;
+  }
+  function getCat(id) {
+    return window.TOOLKIT.CATS.filter(function (c) { return c.id === id; })[0] || null;
+  }
+
+  function packageDef(def) {
+    const o = {
+      title: def.title, desc: def.desc, cat: def.cat, kind: def.kind,
+      fields: def.fields, code: def.code, formula: def.formula || "", unit: def.unit || "",
+      digits: def.digits, rowsText: def.rowsText || "", hint: def.hint || "", author: def.author || ""
+    };
+    if (def.serverId) o.serverId = def.serverId;
+    return o;
+  }
+
+  /* ---------- boot ---------- */
+
+  window.TOOLKIT.DEF_CATS = window.TOOLKIT.CATS.slice();
+  applyOrder();
+  syncTools();
+
+  window.CUSTOM = {
+    MAX_FIELDS: MAX_FIELDS, MAX_CODE: MAX_CODE,
+    uid: uid, slug: slug, clip: clip,
+    loadDefs: loadDefs, saveDefs: saveDefs, getDef: getDef, getCat: getCat,
+    validateDef: validateDef, compileBuilder: compileBuilder, parseExtras: parseExtras,
+    toolFromDef: toolFromDef, renderCustomTool: renderCustomTool, paintResult: paintResult,
+    addDef: addDef, removeDef: removeDef, updateDef: updateDef, moveDef: moveDef,
+    packageDef: packageDef,
+    loadMyCats: loadMyCats, saveMyCats: saveMyCats,
+    addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory,
+    moveCategory: moveCategory,
+    syncTools: syncTools, applyOrder: applyOrder, emit: emit,
+    getNick: function () { return (storeGet(KEY_NICK) || "").trim(); },
+    setNick: function (v) { storeSet(KEY_NICK, clip(v, 40).trim()); },
+    getEndpoint: function () { return (storeGet(KEY_ENDPOINT) || "").trim(); },
+    setEndpoint: function (v) { storeSet(KEY_ENDPOINT, clip(v, 300).trim()); }
+  };
+})();
+</script>
+<script>(function () {
+  "use strict";
+
+  const TK = window.TK;
+  const C = window.CUSTOM;
+  const esc = TK.esc;
+  const CSS_ICON_NAMES = ["copy", "calc", "clock", "text", "ruler", "heart", "code", "dice", "wallet", "home", "cup", "book", "car", "leaf", "compass", "flask", "game"];
+
+  let dialog = null;
+  let backdrop = null;
+  let openFlag = false;
+  let activeTab = "mine";
+  let lastFocus = null;
+  let previewCleanup = null;
+  let builderFields = [{ k: "a", label: "A", def: "10" }, { k: "b", label: "B", def: "5" }];
+  let catalogData = null;
+  let catalogError = "";
+  let catalogQuery = "";
+  let catalogBusy = false;
+  let fileInput = null;
+
+  function apiBase() {
+    const saved = C.getEndpoint();
+    if (saved) return saved.replace(/\/+$/, "");
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      return location.origin.replace(/\/+$/, "") + "/api";
+    }
+    return "";
+  }
+
+  function api(path, opts) {
+    const base = apiBase();
+    if (!base) return Promise.reject(new Error("адрес сервера не указан"));
+    const url = base + path;
+    return fetch(url, opts || { cache: "no-store" }).then(function (r) {
+      return r.text().then(function (t) {
+        let j = null;
+        try { j = JSON.parse(t); } catch (e) { j = null; }
+        if (!r.ok || !j || j.ok === false) {
+          throw new Error((j && j.error) || ("HTTP " + r.status));
+        }
+        return j;
+      });
+    });
+  }
+
+  function download(filename, text) {
+    const blob = new Blob([text], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function toast(m) { TK.toast(m); }
+
+  function catNameOf(id) {
+    const c = window.TOOLKIT.CATS.filter(function (x) { return x.id === id; })[0];
+    return c ? c.name : id;
+  }
+
+  function catOptions(selected) {
+    return window.TOOLKIT.CATS.map(function (c) {
+      return '<option value="' + esc(c.id) + '"' + (c.id === selected ? " selected" : "") + '>' + esc(c.name) + "</option>";
+    }).join("");
+  }
+
+  function nickInput() {
+    return '<label class="field ws-nick"><span class="flabel">Ваш ник (нужен для загрузки в каталог)</span>' +
+      '<input class="ctl" id="wsNick" type="text" maxlength="40" autocomplete="off" placeholder="например, astya" value="' + esc(C.getNick()) + '"></label>';
+  }
+
+  function getNick() {
+    const el = dialog.querySelector("#wsNick");
+    const v = (el ? el.value : C.getNick()).trim().slice(0, 40);
+    if (v) C.setNick(v);
+    return v;
+  }
+
+  /* ---------- modal shell ---------- */
+
+  function ensureDialog() {
+    if (dialog) return;
+    backdrop = document.createElement("div");
+    backdrop.className = "dialog-backdrop";
+    backdrop.id = "workshopBackdrop";
+    backdrop.hidden = true;
+    document.body.appendChild(backdrop);
+
+    dialog = document.createElement("div");
+    dialog.className = "tool-dialog workshop-dialog";
+    dialog.id = "workshopDialog";
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("aria-labelledby", "workshopTitle");
+    dialog.hidden = true;
+    dialog.innerHTML =
+      '<div class="dialog-head">' +
+        '<div><p class="dialog-cat">Мастерская</p><h2 id="workshopTitle">Свои инструменты</h2></div>' +
+        '<button class="dialog-close" id="workshopClose" type="button" aria-label="Закрыть">×</button>' +
+      "</div>" +
+      '<div class="dialog-body">' +
+        nickInput() +
+        '<div class="ws-tabs" id="wsTabs">' +
+          '<button type="button" class="ws-tab" data-tab="mine">Мои</button>' +
+          '<button type="button" class="ws-tab" data-tab="builder">Конструктор</button>' +
+          '<button type="button" class="ws-tab" data-tab="code">Код</button>' +
+          '<button type="button" class="ws-tab" data-tab="cats">Категории</button>' +
+          '<button type="button" class="ws-tab" data-tab="catalog">Каталог</button>' +
+        "</div>" +
+        '<div class="ws-pane" id="wsPane"></div>' +
+      "</div>";
+    document.body.appendChild(dialog);
+
+    dialog.querySelector("#workshopClose").addEventListener("click", close);
+    backdrop.addEventListener("click", close);
+    dialog.querySelector("#wsNick").addEventListener("change", function (e) {
+      C.setNick(e.target.value);
+    });
+    dialog.querySelector("#wsTabs").addEventListener("click", function (e) {
+      const b = e.target.closest(".ws-tab");
+      if (!b) return;
+      openTab(b.dataset.tab);
+    });
+    dialog.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.preventDefault(); close(); }
+    });
+
+    fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = ".json,application/json";
+    fileInput.hidden = true;
+    fileInput.addEventListener("change", function () {
+      const f = fileInput.files && fileInput.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          importJson(String(reader.result || ""));
+        } catch (e) {
+          toast("Не удалось импортировать: " + (e.message || e));
+        }
+        fileInput.value = "";
+      };
+      reader.readAsText(f, "utf-8");
+    });
+    dialog.appendChild(fileInput);
+  }
+
+  function close() {
+    if (!openFlag) return;
+    openFlag = false;
+    dialog.classList.remove("open");
+    dialog.hidden = true;
+    backdrop.hidden = true;
+    document.body.classList.remove("dialog-open");
+    cleanupPreview();
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  function cleanupPreview() {
+    if (previewCleanup) { try { previewCleanup(); } catch (e) { } previewCleanup = null; }
+  }
+
+  function open(tab) {
+    ensureDialog();
+    lastFocus = document.activeElement;
+    dialog.hidden = false;
+    backdrop.hidden = false;
+    openFlag = true;
+    dialog.classList.add("open");
+    document.body.classList.add("dialog-open");
+    openTab(tab || "mine");
+  }
+
+  function openTab(tab) {
+    activeTab = tab;
+    Array.prototype.forEach.call(dialog.querySelectorAll(".ws-tab"), function (b) {
+      b.classList.toggle("active", b.dataset.tab === tab);
+    });
+    cleanupPreview();
+    const pane = dialog.querySelector("#wsPane");
+    pane.innerHTML = "";
+    pane.onclick = null;
+    pane.onchange = null;
+    pane.scrollTop = 0;
+    dialog.querySelector("#wsNick").value = C.getNick();
+    if (tab === "mine") renderMine(pane);
+    else if (tab === "builder") renderBuilder(pane);
+    else if (tab === "code") renderCode(pane);
+    else if (tab === "cats") renderCats(pane);
+    else if (tab === "catalog") renderCatalog(pane);
+  }
+
+  /* ---------- navigation buttons outside ---------- */
+
+  function bindOpen(id, tab) {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      const modal = document.getElementById("toolDialog");
+      if (modal && !modal.hidden) {
+        const closeBtn = document.getElementById("dialogClose");
+        if (closeBtn) closeBtn.click();
+      }
+      open(tab);
+    });
+  }
+
+  /* ---------- mine ---------- */
+
+  function downloadDef(def) {
+    download(C.slug(def.title) + ".json", JSON.stringify(C.packageDef(def), null, 2));
+  }
+
+  function importJson(text) {
+    let data;
+    try { data = JSON.parse(text); } catch (e) { throw new Error("это не JSON"); }
+    let list = [];
+    if (Array.isArray(data)) list = data;
+    else if (data && Array.isArray(data.tools)) list = data.tools;
+    else if (data && typeof data === "object" && (data.code || data.formula)) list = [data];
+    if (!list.length) throw new Error("в файле не нашлось инструментов");
+    if (list.length > 100) throw new Error("слишком много инструментов в одном файле (максимум 100)");
+    let ok = 0;
+    const errs = [];
+    list.forEach(function (raw, i) {
+      if (!raw || typeof raw !== "object") { errs.push("№" + (i + 1) + ": пустой"); return; }
+      const src = Object.assign({}, raw);
+      if (src.kind !== "formula") src.kind = "code";
+      delete src.id;
+      const v = C.validateDef(src);
+      if (!v.ok) { errs.push("№" + (i + 1) + ": " + v.errors.join("; ")); return; }
+      C.addDef(v.def);
+      ok++;
+    });
+    toast("Добавлено себе: " + ok + (errs.length ? " · ошибок: " + errs.length : ""));
+    openTab("mine");
+    if (errs.length && ok === 0) dialog.querySelector("#wsPane").insertAdjacentHTML("afterbegin",
+      '<p class="hint ws-error">' + esc(errs.slice(0, 5).join("\n")) + "</p>");
+  }
+
+  function renderMine(pane) {
+    const defs = C.loadDefs();
+    let html = '<div class="btnrow">' +
+      '<button class="btn primary" id="wsNewBuilder" type="button">Создать в конструкторе</button>' +
+      '<button class="btn" id="wsImport" type="button">Импортировать .json</button>' +
+      '<button class="btn" id="wsExport" type="button"' + (defs.length ? "" : " disabled") + '>Экспортировать все</button>' +
+      "</div>";
+    html += '<p class="hint">Свои инструменты хранятся в этом браузере. Их можно переносить файлами .json, а можно загрузить в общий каталог и скачать оттуда.</p>';
+    if (!defs.length) {
+      html += '<p class="hint">Пока своих инструментов нет. Соберите формулу в конструкторе или вставьте готовый код.</p>';
+    } else {
+      html += '<div class="ws-list">';
+      defs.forEach(function (d, i) {
+        html += '<div class="ws-item" data-id="' + esc(d.id) + '">' +
+          '<div class="ws-item-head"><strong>' + esc(d.title) + "</strong>" +
+          '<span class="ws-badge">' + esc(catNameOf(d.cat)) + "</span>" +
+          '<span class="ws-badge ws-badge-kind">' + (d.kind === "formula" ? "конструктор" : "код") + "</span></div>" +
+          '<p class="ws-desc">' + esc(d.desc) + "</p>" +
+          '<label class="ws-move"><span class="flabel">Категория</span><select class="ctl ws-move-cat" data-move="' + esc(d.id) + '">' + catOptions(d.cat) + "</select></label>" +
+          '<div class="btnrow ws-actions">' +
+            '<button class="btn" type="button" data-act="open">Открыть</button>' +
+            '<button class="btn" type="button" data-act="up"' + (i === 0 ? " disabled" : "") + '>↑</button>' +
+            '<button class="btn" type="button" data-act="down"' + (i === defs.length - 1 ? " disabled" : "") + '>↓</button>' +
+            '<button class="btn" type="button" data-act="download">Скачать .json</button>' +
+            '<button class="btn" type="button" data-act="delete">Удалить</button>' +
+          "</div></div>";
+      });
+      html += "</div>";
+    }
+    pane.innerHTML = html;
+    pane.querySelector("#wsNewBuilder").addEventListener("click", function () { openTab("builder"); });
+    pane.querySelector("#wsImport").addEventListener("click", function () { fileInput.click(); });
+    pane.querySelector("#wsExport").addEventListener("click", function () {
+      const list = C.loadDefs().map(C.packageDef);
+      download("my-tools.json", JSON.stringify(list, null, 2));
+    });
+    pane.onclick = mineClick;
+    pane.onchange = function (e) {
+      if (activeTab !== "mine") return;
+      const sel = e.target.closest ? e.target.closest(".ws-move-cat") : null;
+      if (!sel) return;
+      const id = sel.dataset.move;
+      C.updateDef(id, { cat: sel.value });
+      toast("Категория изменена: " + catNameOf(sel.value));
+    };
+  }
+
+  function mineClick(e) {
+    if (activeTab !== "mine") return;
+    const btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    const item = btn.closest(".ws-item");
+    if (!item) return;
+    const id = item.dataset.id;
+    const act = btn.dataset.act;
+    if (act === "open") {
+      const def = C.getDef(id);
+      close();
+      if (def && window.APP && window.APP.openTool) window.APP.openTool(id);
+    } else if (act === "up") {
+      C.moveDef(id, -1);
+    } else if (act === "down") {
+      C.moveDef(id, 1);
+    } else if (act === "download") {
+      const def = C.getDef(id);
+      if (def) downloadDef(def);
+    } else if (act === "delete") {
+      if (!window.confirm("Удалить инструмент «" + item.querySelector("strong").textContent + "»?")) return;
+      C.removeDef(id);
+    }
+  }
+
+  /* ---------- builder ---------- */
+
+  function fieldRowHtml(f, idx) {
+    return '<div class="ws-field-row" data-i="' + idx + '">' +
+      '<input class="ctl bf-label" type="text" placeholder="Подпись" value="' + esc(f.label) + '">' +
+      '<input class="ctl bf-key" type="text" placeholder="ключ" value="' + esc(f.k) + '">' +
+      '<input class="ctl bf-def" type="text" placeholder="значение" value="' + esc(f.def) + '">' +
+      '<button class="btn bf-del" type="button" aria-label="Убрать поле">×</button></div>';
+  }
+
+  function nextKey() {
+    const keys = builderFields.map(function (f) { return f.k; });
+    const alpha = "abcdefghijklmnopqrstuvwxyz";
+    for (let i = 0; i < alpha.length; i++) if (keys.indexOf(alpha[i]) < 0) return alpha[i];
+    return "f" + (builderFields.length + 1);
+  }
+
+  function renderBuilder(pane) {
+    pane.innerHTML =
+      '<div class="row two">' +
+        '<label class="field"><span class="flabel">Название</span><input class="ctl" id="b-name" type="text" maxlength="80" placeholder="Например, Налог на вклад"></label>' +
+        '<label class="field"><span class="flabel">Категория</span><select class="ctl" id="b-cat">' + catOptions("everyday") + "</select></label>" +
+      "</div>" +
+      '<label class="field"><span class="flabel">Что делает (описание)</span><input class="ctl" id="b-desc" type="text" maxlength="400" placeholder="Считает налог с процентов по вкладу"></label>' +
+      '<div class="ws-section-title">Поля ввода</div>' +
+      '<div id="b-fields" class="ws-fields"></div>' +
+      '<div class="btnrow"><button class="btn" id="b-add-field" type="button">+ Поле</button></div>' +
+      '<label class="field"><span class="flabel">Формула</span><input class="ctl" id="b-formula" type="text" placeholder="a * 0.13"><span class="hint">Используйте ключи полей. Доступны + − * /, скобки, sqrt, abs, round, min, max, pow, sin, cos, log и другие функции Math.</span></label>' +
+      '<div class="row">' +
+        '<label class="field"><span class="flabel">Единица результата</span><input class="ctl" id="b-unit" type="text" maxlength="40" placeholder="₽"></label>' +
+        '<label class="field"><span class="flabel">Знаков после запятой</span><select class="ctl" id="b-digits"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label>' +
+      "</div>" +
+      '<label class="field"><span class="flabel">Доп. строки (необязательно, по строке: Подпись = формула)</span><textarea class="ctl" id="b-rows" rows="2" placeholder="Без налога = a"></textarea></label>' +
+      '<label class="field"><span class="flabel">Подсказка (необязательно)</span><input class="ctl" id="b-hint" type="text" maxlength="300"></label>' +
+      '<div class="btnrow">' +
+        '<button class="btn" id="b-test" type="button">Проверить</button>' +
+        '<button class="btn primary" id="b-save" type="button">Сохранить себе</button>' +
+        '<button class="btn" id="b-upload" type="button">Загрузить в каталог</button>' +
+      "</div>" +
+      '<p class="hint ws-error" id="b-msg"></p>' +
+      '<div id="b-preview" class="ws-preview"></div>';
+
+    const fieldsBox = pane.querySelector("#b-fields");
+    function paintFields() {
+      fieldsBox.innerHTML = builderFields.map(fieldRowHtml).join("");
+    }
+    paintFields();
+
+    pane.querySelector("#b-add-field").addEventListener("click", function () {
+      if (builderFields.length >= C.MAX_FIELDS) { pane.querySelector("#b-msg").textContent = "Не больше " + C.MAX_FIELDS + " полей."; return; }
+      builderFields.push({ k: nextKey(), label: "", def: "" });
+      paintFields();
+    });
+    fieldsBox.addEventListener("click", function (e) {
+      const del = e.target.closest(".bf-del");
+      if (!del) return;
+      const row = del.closest(".ws-field-row");
+      builderFields.splice(+row.dataset.i, 1);
+      paintFields();
+    });
+    fieldsBox.addEventListener("input", function (e) {
+      const row = e.target.closest(".ws-field-row");
+      if (!row) return;
+      const i = +row.dataset.i;
+      if (!builderFields[i]) return;
+      if (e.target.classList.contains("bf-label")) builderFields[i].label = e.target.value;
+      else if (e.target.classList.contains("bf-key")) builderFields[i].k = e.target.value;
+      else if (e.target.classList.contains("bf-def")) builderFields[i].def = e.target.value;
+    });
+
+    function collect() {
+      return {
+        kind: "formula",
+        title: pane.querySelector("#b-name").value,
+        desc: pane.querySelector("#b-desc").value,
+        cat: pane.querySelector("#b-cat").value,
+        fields: builderFields.map(function (f) { return { k: f.k.trim(), label: f.label || f.k, def: f.def, type: "number" }; }),
+        formula: pane.querySelector("#b-formula").value,
+        unit: pane.querySelector("#b-unit").value,
+        digits: +pane.querySelector("#b-digits").value,
+        rowsText: pane.querySelector("#b-rows").value,
+        hint: pane.querySelector("#b-hint").value,
+        author: getNick()
+      };
+    }
+    function test() {
+      const msg = pane.querySelector("#b-msg");
+      msg.textContent = "";
+      const v = C.validateDef(collect());
+      if (!v.ok) { msg.textContent = v.errors.join("; "); return null; }
+      const box = pane.querySelector("#b-preview");
+      cleanupPreview();
+      box.innerHTML = "";
+      const inner = document.createElement("div");
+      inner.className = "ws-preview-inner";
+      box.appendChild(inner);
+      previewCleanup = C.renderCustomTool(v.def, inner);
+      return v.def;
+    }
+    pane.querySelector("#b-test").addEventListener("click", function () {
+      const def = test();
+      if (def) toast("Формула верна");
+    });
+    pane.querySelector("#b-save").addEventListener("click", function () {
+      const msg = pane.querySelector("#b-msg");
+      const v = C.validateDef(collect());
+      if (!v.ok) { msg.textContent = v.errors.join("; "); return; }
+      C.addDef(v.def);
+      toast("Сохранено в «Мои»: " + v.def.title);
+      openTab("mine");
+    });
+    pane.querySelector("#b-upload").addEventListener("click", function () {
+      const msg = pane.querySelector("#b-msg");
+      const nick = getNick();
+      if (nick.length < 2) { msg.textContent = "Укажите ник — он нужен для загрузки в каталог."; return; }
+      const v = C.validateDef(collect());
+      if (!v.ok) { msg.textContent = v.errors.join("; "); return; }
+      const def = v.def;
+      msg.textContent = "Загружаю…";
+      const payload = C.packageDef(def);
+      payload.nickname = nick;
+      api("/tools", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+        .then(function (j) {
+          def.serverId = j.item && j.item.id ? j.item.id : "";
+          if (!C.loadDefs().some(function (x) { return x.id === def.id; })) C.addDef(def);
+          msg.textContent = "Загружено в каталог как «" + nick + "».";
+          toast("Инструмент загружен в каталог");
+        })
+        .catch(function (e) {
+          msg.textContent = "Не удалось загрузить: " + e.message + ". Сервер каталога не настроен?";
+        });
+    });
+  }
+
+  /* ---------- code ---------- */
+
+  function parseFieldsText(text) {
+    const out = [];
+    String(text || "").split(/\r?\n/).forEach(function (line) {
+      const s = line.trim();
+      if (!s) return;
+      const parts = s.split("|").map(function (x) { return x.trim(); });
+      const k = parts[0];
+      const label = parts[1] || k;
+      const def = parts[2] == null ? "" : parts[2];
+      out.push({ k: k, label: label, def: def, type: "number" });
+    });
+    return out;
+  }
+
+  function renderCode(pane) {
+    pane.innerHTML =
+      '<div class="row two">' +
+        '<label class="field"><span class="flabel">Название</span><input class="ctl" id="c-name" type="text" maxlength="80" placeholder="Мой калькулятор"></label>' +
+        '<label class="field"><span class="flabel">Категория</span><select class="ctl" id="c-cat">' + catOptions("everyday") + "</select></label>" +
+      "</div>" +
+      '<label class="field"><span class="flabel">Что делает (описание)</span><input class="ctl" id="c-desc" type="text" maxlength="400" placeholder="Коротко объясните, что считает инструмент"></label>' +
+      '<label class="field"><span class="flabel">Поля ввода (по строке: ключ | подпись | значение по умолчанию)</span><textarea class="ctl" id="c-fields" rows="3">x | Значение | 10</textarea></label>' +
+      '<label class="field"><span class="flabel">Код инструмента (JavaScript; доступны v, N, M, Math; верните { big, unit, rows, hint })</span>' +
+        '<textarea class="ctl ws-code" id="c-code" rows="10" spellcheck="false">var x = v.x;\nreturn { big: N(x * 2, 2), unit: "шт", rows: [["Исходное значение", N(x, 2)]], hint: "Пример: умножение на 2" };</textarea></label>' +
+      '<label class="field"><span class="flabel">Подсказка (необязательно)</span><input class="ctl" id="c-hint" type="text" maxlength="300"></label>' +
+      '<div class="btnrow">' +
+        '<button class="btn" id="c-test" type="button">Проверить</button>' +
+        '<button class="btn primary" id="c-save" type="button">Сохранить себе</button>' +
+        '<button class="btn" id="c-upload" type="button">Загрузить в каталог</button>' +
+      "</div>" +
+      '<p class="hint ws-error" id="c-msg"></p>' +
+      '<p class="hint">Код выполняется в изолированном воркере: он не видит страницу и ваши данные. Если нужна вводная про N и M: N(число, знаков) и M(сумма) форматируют числа по-русски.</p>' +
+      '<div id="c-preview" class="ws-preview"></div>';
+
+    function collect() {
+      return {
+        kind: "code",
+        title: pane.querySelector("#c-name").value,
+        desc: pane.querySelector("#c-desc").value,
+        cat: pane.querySelector("#c-cat").value,
+        fields: parseFieldsText(pane.querySelector("#c-fields").value),
+        code: pane.querySelector("#c-code").value,
+        hint: pane.querySelector("#c-hint").value,
+        author: getNick()
+      };
+    }
+    function test() {
+      const msg = pane.querySelector("#c-msg");
+      msg.textContent = "";
+      const v = C.validateDef(collect());
+      if (!v.ok) { msg.textContent = v.errors.join("; "); return null; }
+      const box = pane.querySelector("#c-preview");
+      cleanupPreview();
+      box.innerHTML = "";
+      const inner = document.createElement("div");
+      box.appendChild(inner);
+      previewCleanup = C.renderCustomTool(v.def, inner);
+      return v.def;
+    }
+    pane.querySelector("#c-test").addEventListener("click", function () {
+      const def = test();
+      if (def) toast("Код компилируется");
+    });
+    pane.querySelector("#c-save").addEventListener("click", function () {
+      const msg = pane.querySelector("#c-msg");
+      const v = C.validateDef(collect());
+      if (!v.ok) { msg.textContent = v.errors.join("; "); return; }
+      C.addDef(v.def);
+      toast("Сохранено в «Мои»: " + v.def.title);
+      openTab("mine");
+    });
+    pane.querySelector("#c-upload").addEventListener("click", function () {
+      const msg = pane.querySelector("#c-msg");
+      const nick = getNick();
+      if (nick.length < 2) { msg.textContent = "Укажите ник — он нужен для загрузки в каталог."; return; }
+      const v = C.validateDef(collect());
+      if (!v.ok) { msg.textContent = v.errors.join("; "); return; }
+      const def = v.def;
+      msg.textContent = "Загружаю…";
+      const payload = C.packageDef(def);
+      payload.nickname = nick;
+      api("/tools", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+        .then(function (j) {
+          def.serverId = j.item && j.item.id ? j.item.id : "";
+          if (!C.loadDefs().some(function (x) { return x.id === def.id; })) C.addDef(def);
+          msg.textContent = "Загружено в каталог как «" + nick + "».";
+          toast("Инструмент загружен в каталог");
+        })
+        .catch(function (e) {
+          msg.textContent = "Не удалось загрузить: " + e.message + ". Сервер каталога не настроен?";
+        });
+    });
+  }
+
+  /* ---------- categories ---------- */
+
+  function renderCats(pane) {
+    const cats = window.TOOLKIT.CATS;
+    const defs = C.loadDefs();
+    let html = '<p class="hint">Категории можно менять местами — порядок сохранится в этом браузере. Свои категории можно создавать, переименовывать и загружать в каталог как набор.</p>';
+    html += '<div class="ws-list">';
+    cats.forEach(function (c, i) {
+      const mine = c.mine === true;
+      const count = window.TOOLKIT.TOOLS.filter(function (t) { return t.cat === c.id; }).length;
+      const myCount = defs.filter(function (d) { return d.cat === c.id; }).length;
+      html += '<div class="ws-item ws-cat-item" data-cat="' + esc(c.id) + '">' +
+        '<div class="ws-item-head"><strong>' + esc(c.name) + "</strong>" +
+        '<span class="ws-badge">' + count + " инстр.</span>" +
+        (mine ? '<span class="ws-badge ws-badge-kind">своя</span>' : "") +
+        "</div>" +
+        '<p class="ws-desc">' + esc(c.note || "") + "</p>" +
+        '<div class="btnrow ws-actions">' +
+          '<button class="btn" type="button" data-act="up"' + (i === 0 ? " disabled" : "") + '>↑</button>' +
+          '<button class="btn" type="button" data-act="down"' + (i === cats.length - 1 ? " disabled" : "") + '>↓</button>' +
+          (mine ? '<button class="btn" type="button" data-act="rename">Переименовать</button>' : "") +
+          (mine ? '<button class="btn" type="button" data-act="delcat">Удалить категорию</button>' : "") +
+          '<button class="btn" type="button" data-act="dlcat"' + (myCount || mine ? "" : " disabled") + '>Скачать .json</button>' +
+          (mine ? '<button class="btn" type="button" data-act="upcat">Загрузить категорию в каталог</button>' : "") +
+        "</div></div>";
+    });
+    html += "</div>";
+    html += '<div class="ws-section-title">Новая своя категория</div>' +
+      '<div class="row two">' +
+        '<label class="field"><span class="flabel">Название</span><input class="ctl" id="cat-name" type="text" maxlength="40" placeholder="Например, Мои финансы"></label>' +
+        '<label class="field"><span class="flabel">Иконка</span><select class="ctl" id="cat-icon">' +
+          CSS_ICON_NAMES.map(function (n) { return '<option value="' + n + '">' + n + "</option>"; }).join("") +
+        "</select></label>" +
+      "</div>" +
+      '<label class="field"><span class="flabel">Заметка для каталога</span><input class="ctl" id="cat-note" type="text" maxlength="120" placeholder="Что там лежит"></label>' +
+      '<div class="btnrow"><button class="btn primary" id="cat-add" type="button">Создать категорию</button></div>' +
+      '<p class="hint ws-error" id="cat-msg"></p>';
+    pane.innerHTML = html;
+
+    pane.querySelector("#cat-add").addEventListener("click", function () {
+      const msg = pane.querySelector("#cat-msg");
+      const r = C.addCategory(pane.querySelector("#cat-name").value, pane.querySelector("#cat-icon").value, pane.querySelector("#cat-note").value);
+      if (!r.ok) { msg.textContent = r.error; return; }
+      toast("Категория создана: " + r.cat.name);
+      openTab("cats");
+    });
+
+    pane.onclick = function (e) {
+      if (activeTab !== "cats") return;
+      const btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      const item = btn.closest(".ws-cat-item");
+      if (!item) return;
+      const id = item.dataset.cat;
+      const act = btn.dataset.act;
+      const cat = cats.filter(function (c) { return c.id === id; })[0];
+      if (!cat) return;
+      if (act === "up") C.moveCategory(id, -1);
+      else if (act === "down") C.moveCategory(id, 1);
+      else if (act === "rename") {
+        const name = window.prompt("Новое название категории", cat.name);
+        if (name == null) return;
+        const r = C.renameCategory(id, name);
+        if (!r.ok) window.alert(r.error);
+      } else if (act === "delcat") {
+        if (!window.confirm("Удалить категорию «" + cat.name + "»? Её инструменты переедут в «Быт и дорога».")) return;
+        C.removeCategory(id);
+      } else if (act === "dlcat") {
+        const tools = defs.filter(function (d) { return d.cat === id; }).map(C.packageDef);
+        download(C.slug(cat.name) + "-category.json", JSON.stringify({ name: cat.name, icon: cat.icon || "copy", note: cat.note || "", tools: tools }, null, 2));
+      } else if (act === "upcat") {
+        const msg = pane.querySelector("#cat-msg");
+        const nick = getNick();
+        if (nick.length < 2) { msg.textContent = "Укажите ник сверху — он нужен для загрузки."; return; }
+        const tools = defs.filter(function (d) { return d.cat === id; }).map(C.packageDef);
+        if (!tools.length) { msg.textContent = "В категории пока нет своих инструментов — загружать нечего."; return; }
+        msg.textContent = "Загружаю категорию…";
+        api("/tools", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kind: "category", name: cat.name, icon: cat.icon || "copy", note: cat.note || "", nickname: nick, tools: tools })
+        }).then(function () {
+          msg.textContent = "Категория «" + cat.name + "» загружена в каталог.";
+          toast("Категория загружена в каталог");
+        }).catch(function (err) {
+          msg.textContent = "Не удалось загрузить: " + err.message;
+        });
+      }
+    };
+  }
+
+  /* ---------- catalog ---------- */
+
+  function loadCatalog(pane, force) {
+    if (catalogBusy) return;
+    catalogBusy = true;
+    catalogError = "";
+    paintCatalog(pane);
+    api("/catalog").then(function (j) {
+      catalogData = { tools: Array.isArray(j.tools) ? j.tools : [], categories: Array.isArray(j.categories) ? j.categories : [] };
+      catalogBusy = false;
+      paintCatalog(pane);
+    }).catch(function (e) {
+      catalogBusy = false;
+      catalogError = e.message || String(e);
+      paintCatalog(pane);
+    });
+  }
+
+  function itemAlready(list, entry) {
+    if (entry.type === "category") {
+      return C.loadMyCats().some(function (c) { return c.name.toLowerCase() === String(entry.name || "").toLowerCase(); });
+    }
+    const id = entry.id || "";
+    return C.loadDefs().some(function (d) { return d.serverId === id || (d.title === entry.title && d.author === (entry.nickname || "")); });
+  }
+
+  function importCatalogEntry(entry, pane) {
+    const id = entry.id;
+    if (!id) return;
+    catalogBusy = true;
+    const base = apiBase();
+    api("/catalog/" + encodeURIComponent(id)).then(function (j) {
+      const item = j.item;
+      if (!item) throw new Error("пустой ответ");
+      catalogBusy = false;
+      if (item.type === "category") {
+        const tools = Array.isArray(item.tools) ? item.tools : [];
+        let catName = String(item.name || "Категория").slice(0, 40);
+        const mine = C.loadMyCats();
+        const existing = mine.filter(function (c) { return c.name.toLowerCase() === catName.toLowerCase(); })[0];
+        let catId = existing ? existing.id : "";
+        if (!catId) {
+          const r = C.addCategory(catName, item.icon || "copy", item.note || ("Категория от " + (item.nickname || "сообщества")));
+          if (!r.ok) throw new Error(r.error);
+          catId = r.cat.id;
+        }
+        let ok = 0, bad = 0;
+        tools.slice(0, 100).forEach(function (t) {
+          const src = Object.assign({}, t, { cat: catId, kind: t.kind === "formula" ? "formula" : "code", author: item.nickname || "" });
+          delete src.id;
+          delete src.serverId;
+          const v = C.validateDef(src);
+          if (!v.ok) { bad++; return; }
+          v.def.serverId = "cat-" + id + "-" + ok;
+          C.addDef(v.def);
+          ok++;
+        });
+        fetch(base + "/catalog/" + encodeURIComponent(id) + "/download", { method: "POST" }).catch(function () { });
+        toast("Категория «" + catName + "»: добавлено " + ok + (bad ? ", с ошибками " + bad : ""));
+        openTab("catalog");
+      } else {
+        const src = Object.assign({}, item, { kind: item.kind === "formula" ? "formula" : "code", author: item.nickname || "" });
+        delete src.id;
+        delete src.serverId;
+        delete src.type;
+        const v = C.validateDef(src);
+        if (!v.ok) throw new Error(v.errors.join("; "));
+        v.def.serverId = id;
+        C.addDef(v.def);
+        fetch(base + "/catalog/" + encodeURIComponent(id) + "/download", { method: "POST" }).catch(function () { });
+        toast("Добавлено себе: " + v.def.title);
+        openTab("catalog");
+      }
+    }).catch(function (e) {
+      catalogBusy = false;
+      toast("Не удалось: " + e.message);
+      paintCatalog(pane);
+    });
+  }
+
+  function downloadCatalogEntry(entry) {
+    const id = entry.id;
+    api("/catalog/" + encodeURIComponent(id)).then(function (j) {
+      const item = j.item;
+      if (item.type === "category") {
+        download(C.slug(item.name) + "-category.json", JSON.stringify({ name: item.name, icon: item.icon, note: item.note, tools: item.tools || [] }, null, 2));
+      } else {
+        const src = Object.assign({}, item);
+        delete src.type;
+        delete src.id;
+        delete src.nickname;
+        delete src.createdAt;
+        delete src.downloads;
+        download(C.slug(item.title) + ".json", JSON.stringify(src, null, 2));
+      }
+    }).catch(function (e) { toast("Не удалось скачать: " + e.message); });
+  }
+
+  function paintCatalog(pane) {
+    if (activeTab !== "catalog") return;
+    const q = catalogQuery.toLowerCase().trim();
+    let html = '<div class="row two ws-endpoint-row">' +
+      '<label class="field"><span class="flabel">Адрес сервера каталога</span><input class="ctl" id="cat-endpoint" type="text" placeholder="http://localhost:8080/api" value="' + esc(C.getEndpoint()) + '"></label>' +
+      '<div class="field ws-endpoint-btns"><span class="flabel">Подключение</span><span class="btnrow"><button class="btn" id="cat-save-endpoint" type="button">Сохранить адрес</button><button class="btn" id="cat-refresh" type="button">Обновить</button></span></div>' +
+      "</div>" +
+      '<p class="hint">По умолчанию используется адрес этой страницы + /api. Чтобы каталог работал, запустите на сервере <code>node catalog-server.js</code> (или задеплойте <code>catalog-worker.js</code>) — адрес можно вписать вручную. Загрузка идёт от вашего ника.</p>' +
+      '<label class="field"><span class="flabel">Поиск по каталогу</span><input class="ctl" id="cat-q" type="text" placeholder="название, описание, ник" value="' + esc(catalogQuery) + '"></label>';
+    if (catalogBusy) html += '<p class="hint">Загружаю каталог…</p>';
+    else if (catalogError) html += '<p class="hint ws-error">Сервер каталога недоступен: ' + esc(catalogError) + ". Запустите <code>node catalog-server.js</code> или укажите адрес сервера выше.</p>";
+    if (!catalogData) {
+      html += '<p class="hint">Пока данных нет. Нажмите «Обновить» после настройки сервера.</p>';
+    } else {
+      const cats = catalogData.categories.filter(function (c) {
+        return !q || [c.name, c.note, c.nickname].join(" ").toLowerCase().indexOf(q) >= 0;
+      });
+      const tools = catalogData.tools.filter(function (t) {
+        return !q || [t.title, t.desc, t.nickname, catNameOf(t.cat)].join(" ").toLowerCase().indexOf(q) >= 0;
+      });
+      html += '<div class="ws-section-title">Категории сообщества · ' + cats.length + "</div>";
+      if (!cats.length) html += '<p class="hint">Категорий пока нет.</p>';
+      else {
+        html += '<div class="ws-list">';
+        cats.forEach(function (c) {
+          const done = itemAlready(null, { type: "category", name: c.name });
+          html += '<div class="ws-item ws-cat-entry" data-entry="' + esc(c.id) + '" data-type="category">' +
+            '<div class="ws-item-head"><strong>' + esc(c.name) + "</strong>" +
+            '<span class="ws-badge">' + (c.toolCount || 0) + " инстр.</span>" +
+            '<span class="ws-badge ws-badge-kind">ник: ' + esc(c.nickname || "—") + "</span></div>" +
+            '<p class="ws-desc">' + esc(c.note || "") + "</p>" +
+            '<div class="btnrow ws-actions">' +
+              '<button class="btn primary" type="button" data-act="add"' + (done ? " disabled" : "") + ">" + (done ? "Уже добавлена" : "Добавить себе") + "</button>" +
+              '<button class="btn" type="button" data-act="download">Скачать .json</button>' +
+            "</div></div>";
+        });
+        html += "</div>";
+      }
+      html += '<div class="ws-section-title">Инструменты сообщества · ' + tools.length + "</div>";
+      if (!tools.length) html += '<p class="hint">Инструментов пока нет.</p>';
+      else {
+        html += '<div class="ws-list">';
+        tools.forEach(function (t) {
+          const done = itemAlready(null, t);
+          html += '<div class="ws-item ws-cat-entry" data-entry="' + esc(t.id) + '" data-type="tool">' +
+            '<div class="ws-item-head"><strong>' + esc(t.title) + "</strong>" +
+            '<span class="ws-badge">' + esc(catNameOf(t.cat)) + "</span>" +
+            '<span class="ws-badge ws-badge-kind">ник: ' + esc(t.nickname || "—") + "</span></div>" +
+            '<p class="ws-desc">' + esc(t.desc) + "</p>" +
+            '<div class="btnrow ws-actions">' +
+              '<button class="btn primary" type="button" data-act="add"' + (done ? " disabled" : "") + ">" + (done ? "Уже добавлен" : "Добавить себе") + "</button>" +
+              '<button class="btn" type="button" data-act="download">Скачать .json</button>' +
+            "</div></div>";
+        });
+        html += "</div>";
+      }
+    }
+    pane.innerHTML = html;
+    pane.querySelector("#cat-save-endpoint").addEventListener("click", function () {
+      C.setEndpoint(pane.querySelector("#cat-endpoint").value);
+      catalogData = null;
+      loadCatalog(pane, true);
+    });
+    pane.querySelector("#cat-refresh").addEventListener("click", function () {
+      loadCatalog(pane, true);
+    });
+    pane.querySelector("#cat-q").addEventListener("input", function (e) {
+      catalogQuery = e.target.value;
+      const sel = dialog.querySelector("#cat-q");
+      if (sel) sel.value = catalogQuery;
+      const pos = sel ? sel.selectionStart : null;
+      paintCatalog(pane);
+      const sel2 = dialog.querySelector("#cat-q");
+      if (sel2) { sel2.focus(); if (pos != null) sel2.setSelectionRange(pos, pos); }
+    });
+    pane.onclick = function (e) {
+      if (activeTab !== "catalog") return;
+      const btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      const item = btn.closest(".ws-cat-entry");
+      if (!item) return;
+      const id = item.dataset.entry;
+      const type = item.dataset.type;
+      const found = catalogData && (type === "category" ? catalogData.categories : catalogData.tools || []).filter(function (x) { return x.id === id; })[0];
+      if (!found) return;
+      const entry = Object.assign({}, found, { type: type });
+      if (btn.dataset.act === "add") importCatalogEntry(entry, pane);
+      else if (btn.dataset.act === "download") downloadCatalogEntry(entry);
+    };
+  }
+
+  function renderCatalog(pane) {
+    pane.onclick = null;
+    paintCatalog(pane);
+    if (!catalogData && !catalogError) loadCatalog(pane, true);
+  }
+
+  /* ---------- start ---------- */
+
+  function bootBindings() {
+    bindOpen("openMine", "mine");
+    bindOpen("openMine2", "mine");
+    bindOpen("openBuilder", "builder");
+    bindOpen("openCatalog", "catalog");
+  }
+
+  document.addEventListener("DOMContentLoaded", bootBindings);
+  if (document.readyState !== "loading") bootBindings();
+
+  window.WORKSHOP = { open: open, close: close };
+})();
+</script>
+<script>(function () {
+  "use strict";
+
   const CATS = window.TOOLKIT.CATS;
   const TOOLS = window.TOOLKIT.TOOLS;
-  const FUNCTIONS = TOOLS.reduce(function (sum, t) { return sum + (t.variants || 1); }, 0);
   const byId = {};
-  TOOLS.forEach(function (t) { byId[t.id] = t; });
   const catName = {};
-  CATS.forEach(function (c) { catName[c.id] = c.name; });
+  function syncMaps() {
+    CATS.forEach(function (c) { catName[c.id] = c.name; });
+    TOOLS.forEach(function (t) { byId[t.id] = t; });
+  }
+
 
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
   const $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -37793,7 +39658,8 @@ var qrcode = function() {
     ["периметр", "perimeter"], ["фигура", "shape"], ["мощность", "power"], ["сила", "force"],
     ["энергия", "energy"], ["ток", "current"], ["напряжение", "voltage"], ["сопротивление", "resistance"],
     ["пересчитать", "recalc recalculate"], ["помочь", "help"], ["совет", "tip advice"],
-    ["проверка", "check test verify"], ["инструкция", "guide instructions"], ["таблица", "table"]
+    ["проверка", "check test verify"], ["инструкция", "guide instructions"], ["таблица", "table"],
+    ["винная", "вино"], ["этикетка", "label sticker"]
   ];
 
   function toLayout(s) {
@@ -37838,6 +39704,18 @@ var qrcode = function() {
     return prev[bl] <= max;
   }
 
+  const nearCache = new Map();
+  function nearCached(tok, max, w) {
+    const key = tok + "|" + max + "|" + w;
+    let v = nearCache.get(key);
+    if (v === undefined) {
+      v = near(tok, w, max);
+      if (nearCache.size > 40000) nearCache.clear();
+      nearCache.set(key, v);
+    }
+    return v;
+  }
+
   function tokenHit(t, tok) {
     if (t._search.indexOf(tok) !== -1) return true;
     if (t._latin.indexOf(tok) !== -1) return true;
@@ -37855,7 +39733,7 @@ var qrcode = function() {
       for (let i = 0; i < words.length; i++) {
         const w = words[i];
         if (w.length >= 5 && tok.indexOf(w) === 0) return true;
-        if (near(tok, w, max)) return true;
+        if (w.length >= tok.length - max && w.length <= tok.length + max && nearCached(tok, max, w)) return true;
       }
     }
     return false;
@@ -37868,18 +39746,23 @@ var qrcode = function() {
     if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
     return many;
   }
-  TOOLS.forEach(function (t) {
+  const SYN_WORDS = SYNONYMS.map(function (p) { return [p[0], p[1], p[1].split(" ")[0]]; });
+  function indexTool(t) {
     const base = normalize([t.title, t.desc, t.keys, catName[t.cat]].join(" "));
-    let text = base;
-    SYNONYMS.forEach(function (p) {
-      if (base.indexOf(p[0]) !== -1) text += " " + p[1];
-      if (base.indexOf(p[1].split(" ")[0]) !== -1) text += " " + p[0];
-    });
+    let extra = "";
+    for (let i = 0; i < SYN_WORDS.length; i++) {
+      const p = SYN_WORDS[i];
+      if (base.indexOf(p[0]) !== -1) extra += " " + p[1];
+      if (base.indexOf(p[2]) !== -1) extra += " " + p[0];
+    }
+    const text = base + extra;
     t._search = normalize(text);
     t._words = splitWords(t._search);
     t._latin = toLatin(t._search);
     t._latinWords = splitWords(t._latin);
-  });
+  }
+  TOOLS.forEach(function (t) { t._ok = true; indexTool(t); });
+  syncMaps();
 
   const icon = function (name) {
     return '<svg aria-hidden="true"><use href="#i-' + name + '"></use></svg>';
@@ -37918,7 +39801,7 @@ var qrcode = function() {
   paintClock();
   setInterval(paintClock, 1000);
 
-  /* ---------- render catalog ---------- */
+  /* ---------- render catalog (lazy) ---------- */
 
   const catalog = $("#catalog");
   const catsNav = $("#cats");
@@ -37926,64 +39809,158 @@ var qrcode = function() {
   const search = $("#search");
   const searchClear = $("#searchClear");
   const empty = $("#empty");
+  const escHtml = window.TK.esc;
   let activeCat = "all";
+  let shownTotal = 0;
+  let blockHits = null;
 
   const blocks = {};
   const cards = {};
   let catCounts = {};
 
-  const allChip = document.createElement("button");
-  allChip.type = "button";
-  allChip.className = "chip";
-  allChip.setAttribute("aria-pressed", "true");
-  allChip.dataset.cat = "all";
-  allChip.innerHTML = 'Все <span class="count">' + TOOLS.length + "</span>";
-  catsNav.appendChild(allChip);
+  const ALL_LIMIT = 36;
+  const FILTER_LIMIT = 400;
+  const STEP = 120;
+  let idleTimer = 0;
+  let idleRun = 0;
 
-  CATS.forEach(function (cat) {
-    const items = TOOLS.filter(function (t) { return t.cat === cat.id; });
-    catCounts[cat.id] = items.length;
+  function stopIdle() {
+    idleRun++;
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+  }
 
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "chip";
-    chip.dataset.cat = cat.id;
-    chip.setAttribute("aria-pressed", "false");
-    chip.setAttribute("aria-label", "Категория " + cat.name);
-    chip.innerHTML = cat.name + ' <span class="count">' + items.length + "</span>";
-    catsNav.appendChild(chip);
+  function makeCard(t) {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "card";
+    card.dataset.id = t.id;
+    card.setAttribute("aria-label", t.title + ". " + t.desc);
+    card.innerHTML =
+      '<span class="card-icon">' + icon(t.icon) + "</span>" +
+      '<span class="card-title">' + escHtml(t.title) + "</span>" +
+      '<span class="card-desc">' + escHtml(t.desc) + "</span>" +
+      '<span class="card-open">Открыть ' + icon("arrow") + "</span>";
+    if (t.custom) {
+      card.insertAdjacentHTML("beforeend", '<span class="new-ribbon own-ribbon">МОЁ</span>');
+    } else if (window.TOOLKIT.NEW_IDS && window.TOOLKIT.NEW_IDS.indexOf(t.id) >= 0) {
+      card.insertAdjacentHTML("beforeend", '<span class="new-ribbon">НОВОЕ</span>');
+    }
+    return card;
+  }
 
-    const block = document.createElement("section");
-    block.className = "cat-block";
-    block.dataset.cat = cat.id;
-    block.innerHTML = '<div class="cat-head"><h2>' + cat.name + '</h2><span class="meta">' +
-      items.length + " инстр. · " + cat.note + "</span></div>";
+  function catItems(catId) {
+    if (blockHits && blockHits[catId]) return blockHits[catId];
+    return TOOLS.filter(function (t) { return t.cat === catId && t._ok; });
+  }
 
-    const grid = document.createElement("div");
-    grid.className = "grid";
+  function clearGrid(catId) {
+    const b = blocks[catId];
+    if (!b) return;
+    (b.ids || []).forEach(function (id) { delete cards[id]; });
+    b.ids = [];
+    b.limit = 0;
+    b.grid.innerHTML = "";
+    b.more.hidden = true;
+    b.order = null;
+  }
 
-    items.forEach(function (t, i) {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "card";
-      card.dataset.id = t.id;
-      card.setAttribute("aria-label", t.title + ". " + t.desc);
-      card.innerHTML =
-        '<span class="card-icon">' + icon(t.icon) + "</span>" +
-        '<span class="card-title">' + t.title + "</span>" +
-        '<span class="card-desc">' + t.desc + "</span>" +
-        '<span class="card-open">Открыть ' + icon("arrow") + "</span>";
-      if (window.TOOLKIT.NEW_IDS && window.TOOLKIT.NEW_IDS.indexOf(t.id) >= 0) {
-        card.insertAdjacentHTML("beforeend", '<span class="new-ribbon">НОВОЕ</span>');
-      }
-      grid.appendChild(card);
+  function renderGrid(catId, items, limit) {
+    const b = blocks[catId];
+    if (!b) return;
+    (b.ids || []).forEach(function (id) { delete cards[id]; });
+    b.grid.innerHTML = "";
+    const slice = items.slice(0, limit);
+    const frag = document.createDocumentFragment();
+    const ids = [];
+    slice.forEach(function (t) {
+      const card = makeCard(t);
       cards[t.id] = card;
+      ids.push(t.id);
+      frag.appendChild(card);
     });
+    b.grid.appendChild(frag);
+    b.ids = ids;
+    b.limit = slice.length;
+    b.order = items;
+    if (items.length > limit) {
+      b.more.hidden = false;
+      b.more.textContent = "Показать ещё " + Math.min(STEP, items.length - limit) + " · осталось " + (items.length - limit);
+    } else {
+      b.more.hidden = true;
+    }
+  }
 
-    block.appendChild(grid);
-    catalog.appendChild(block);
-    blocks[cat.id] = block;
-  });
+  function expandBlock(catId) {
+    const b = blocks[catId];
+    if (!b || !b.order) return;
+    renderGrid(catId, b.order, (b.limit || STEP) + STEP);
+  }
+
+  function buildCatalog() {
+    stopIdle();
+    Object.keys(blocks).forEach(function (k) { delete blocks[k]; });
+    Object.keys(cards).forEach(function (k) { delete cards[k]; });
+    catsNav.innerHTML = "";
+    catalog.innerHTML = "";
+    const allChip = document.createElement("button");
+    allChip.type = "button";
+    allChip.className = "chip";
+    allChip.setAttribute("aria-pressed", String(activeCat === "all"));
+    allChip.dataset.cat = "all";
+    allChip.innerHTML = 'Все <span class="count">' + TOOLS.length + "</span>";
+    catsNav.appendChild(allChip);
+
+    CATS.forEach(function (cat) {
+      const items = TOOLS.filter(function (t) { return t.cat === cat.id; });
+      catCounts[cat.id] = items.length;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip";
+      chip.dataset.cat = cat.id;
+      chip.setAttribute("aria-pressed", String(activeCat === cat.id));
+      chip.setAttribute("aria-label", "Категория " + cat.name);
+      chip.innerHTML = escHtml(cat.name) + ' <span class="count">' + items.length + "</span>";
+      catsNav.appendChild(chip);
+
+      const bblock = document.createElement("section");
+      bblock.className = "cat-block";
+      bblock.dataset.cat = cat.id;
+      bblock.innerHTML = '<div class="cat-head"><h2>' + escHtml(cat.name) + '</h2><span class="meta"></span></div>';
+      const meta = bblock.querySelector(".meta");
+      meta.textContent = items.length + " инстр. · " + (cat.note || "") + (items.length ? "" : " · пока пусто");
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "btn load-more";
+      more.hidden = true;
+      more.addEventListener("click", function () { expandBlock(cat.id); });
+      bblock.appendChild(grid);
+      bblock.appendChild(more);
+      catalog.appendChild(bblock);
+      blocks[cat.id] = { block: bblock, grid: grid, more: more, meta: meta, limit: 0, ids: [], order: null, note: cat.note || "" };
+    });
+  }
+
+  function startIdleRender() {
+    stopIdle();
+    const run = idleRun;
+    const order = CATS.map(function (c) { return c.id; }).filter(function (id) { return blocks[id] && !blocks[id].block.hidden; });
+    if (!order.length) return;
+    const first = order[0];
+    if (!blocks[first].limit) renderGrid(first, catItems(first), ALL_LIMIT);
+    let idx = 1;
+    function step() {
+      if (run !== idleRun) return;
+      idleTimer = 0;
+      if (idx >= order.length) return;
+      const cid = order[idx++];
+      const b = blocks[cid];
+      if (b && !b.block.hidden && !b.limit) renderGrid(cid, catItems(cid), ALL_LIMIT);
+      idleTimer = setTimeout(step, 16);
+    }
+    idleTimer = setTimeout(step, 16);
+  }
 
   catalog.addEventListener("click", function (e) {
     const card = e.target.closest(".card");
@@ -37992,46 +39969,89 @@ var qrcode = function() {
 
   /* ---------- filtering ---------- */
 
-  function visibleCount() {
-    return TOOLS.filter(function (t) {
-      return !cards[t.id].hidden;
-    }).length;
-  }
+  let filterTimer = 0;
+  let filterToken = 0;
 
   function applyFilters() {
+    stopIdle();
     const q = normalize(search.value);
     const tokens = q ? q.split(" ") : [];
-    let shown = 0;
+    const filtered = Boolean(q) || activeCat !== "all";
+    shownTotal = 0;
+    searchClear.hidden = !search.value;
+    if (filtered) {
+      statusLine.textContent = "Ищу…";
+      empty.hidden = true;
+    }
+    const token = ++filterToken;
+    if (filterTimer) clearTimeout(filterTimer);
+    filterTimer = setTimeout(function () {
+      filterTimer = 0;
+      if (token !== filterToken) return;
+      runFilter(q, tokens, filtered);
+    }, 0);
+  }
 
+  function runFilter(q, tokens, filtered) {
+    shownTotal = 0;
+    const hits = [];
     TOOLS.forEach(function (t) {
       const okQuery = tokens.every(function (tok) { return tokenHit(t, tok); });
       const okCat = activeCat === "all" || t.cat === activeCat;
-      const ok = okQuery && okCat;
-      cards[t.id].hidden = !ok;
-      cards[t.id].classList.toggle("hit", Boolean(q) && ok);
-      if (ok) shown++;
+      t._ok = okQuery && okCat;
+      if (t._ok) { hits.push(t); shownTotal++; }
     });
+
+    if (tokens.length) {
+      function rank(t) {
+        const title = normalize(t.title);
+        let r = 0;
+        if (title === q) r += 100;
+        else if (title.indexOf(q) === 0) r += 60;
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i];
+          if (title.indexOf(tok) !== -1) r += 8;
+          const reps = { ".": "\\.", "*": "\\*", "+": "\\+", "?": "\\?", "^": "\\^", "$": "\\$", "(": "\\(", ")": "\\)", "[": "\\[", "]": "\\]", "{": "\\{", "}": "\\}", "|": "\\|" };
+          const escTok = tok.split("").map(function (ch) { return reps[ch] || ch; }).join("");
+          if (new RegExp("(^|[^а-яa-z0-9])" + escTok).test(title)) r += 12;
+        }
+        if (t.id === q) r += 100;
+        return r;
+      }
+      const scored = hits.map(function (t, i) { return { t: t, r: rank(t), i: i }; });
+      scored.sort(function (a, b) { return b.r - a.r || a.i - b.i; });
+      hits.length = 0;
+      scored.forEach(function (x) { hits.push(x.t); });
+      blockHits = {};
+      CATS.forEach(function (c) { blockHits[c.id] = []; });
+      hits.forEach(function (t) { if (blockHits[t.cat]) blockHits[t.cat].push(t); });
+    } else {
+      blockHits = null;
+    }
 
     CATS.forEach(function (cat) {
-      const visibleInCat = TOOLS.some(function (t) {
-        return t.cat === cat.id && !cards[t.id].hidden;
-      });
-      blocks[cat.id].hidden = !visibleInCat;
+      const b = blocks[cat.id];
+      if (!b) return;
+      const items = catItems(cat.id);
+      b.block.hidden = items.length === 0;
+      b.meta.textContent = items.length + " инстр." + (items.length ? " · " + b.note : " · пока пусто");
+      if (filtered) renderGrid(cat.id, items, FILTER_LIMIT);
+      else clearGrid(cat.id);
     });
 
-    empty.hidden = shown !== 0;
-    searchClear.hidden = !search.value;
+    empty.hidden = shownTotal !== 0;
 
     if (q) {
-      statusLine.textContent = shown === 0
+      statusLine.textContent = shownTotal === 0
         ? "Ничего не найдено по запросу «" + search.value.trim() + "»"
-        : "Найдено: " + shown + " из " + TOOLS.length + (activeCat !== "all" ? " · " + catName[activeCat] : "");
+        : "Найдено: " + shownTotal + " из " + TOOLS.length + (activeCat !== "all" ? " · " + catName[activeCat] : "");
     } else if (activeCat !== "all") {
-      statusLine.textContent = catName[activeCat] + " · " + shown + " инстр.";
+      statusLine.textContent = (catName[activeCat] || activeCat) + " · " + shownTotal + " инстр.";
     } else {
       statusLine.textContent = TOOLS.length + " " + plural(TOOLS.length, "инструмент", "инструмента", "инструментов") +
         " · " + CATS.length + " " + plural(CATS.length, "категория", "категории", "категорий") + " · всё считается в браузере";
     }
+    if (!filtered) startIdleRender();
   }
 
   const luckyBtn = $("#luckyBtn");
@@ -38039,7 +40059,7 @@ var qrcode = function() {
 
   if (luckyBtn) {
     luckyBtn.addEventListener("click", function () {
-      const pool = TOOLS.filter(function (t) { return !cards[t.id].hidden; });
+      const pool = TOOLS.filter(function (t) { return t._ok !== false; });
       const list = pool.length ? pool : TOOLS;
       if (!list.length) return;
       let pick = list[Math.floor(Math.random() * list.length)];
@@ -38051,10 +40071,11 @@ var qrcode = function() {
     });
   }
 
-  catsNav.addEventListener("click", function (e) {    const chip = e.target.closest(".chip");
+  catsNav.addEventListener("click", function (e) {
+    const chip = e.target.closest(".chip");
     if (!chip) return;
     activeCat = chip.dataset.cat;
-    $$(".chip", catsNav).forEach(function (c) {
+    Array.prototype.forEach.call(catsNav.querySelectorAll(".chip"), function (c) {
       c.setAttribute("aria-pressed", String(c.dataset.cat === activeCat));
     });
     applyFilters();
@@ -38071,7 +40092,7 @@ var qrcode = function() {
   $("#emptyReset").addEventListener("click", function () {
     search.value = "";
     activeCat = "all";
-    $$(".chip", catsNav).forEach(function (c) {
+    Array.prototype.forEach.call(catsNav.querySelectorAll(".chip"), function (c) {
       c.setAttribute("aria-pressed", String(c.dataset.cat === "all"));
     });
     applyFilters();
@@ -38095,7 +40116,7 @@ var qrcode = function() {
       }
     }
     if (e.key === "Enter" && document.activeElement === search) {
-      const first = TOOLS.filter(function (t) { return !cards[t.id].hidden; })[0];
+      const first = TOOLS.filter(function (t) { return t._ok; })[0];
       if (first) {
         e.preventDefault();
         openTool(first.id);
@@ -38187,7 +40208,7 @@ var qrcode = function() {
     currentToolTitle = tool.title + " (" + tool.id + ")";
     dialogTitle.textContent = tool.title;
     if (dialogDesc) dialogDesc.textContent = tool.desc || "";
-    dialogCat.textContent = catName[tool.cat];
+    dialogCat.textContent = catName[tool.cat] || tool.cat;
     const freshBody = document.createElement("div");
     freshBody.className = "dialog-body";
     freshBody.id = "dialogBody";
@@ -38596,14 +40617,66 @@ var qrcode = function() {
 
   /* ---------- init ---------- */
 
-  document.title = "Инструменты — " + TOOLS.length + " " +
-    plural(TOOLS.length, "инструмент", "инструмента", "инструментов") + " в одном месте";
-  const footerCount = $("#footerCount");
-  if (footerCount) {
-    footerCount.textContent = TOOLS.length + " " + plural(TOOLS.length, "инструмент", "инструмента", "инструментов");
+  function refreshCounts() {
+    document.title = "Инструменты — " + TOOLS.length + " " +
+      plural(TOOLS.length, "инструмент", "инструмента", "инструментов") + " в одном месте";
+    const footerCount = $("#footerCount");
+    if (footerCount) {
+      footerCount.textContent = TOOLS.length + " " + plural(TOOLS.length, "инструмент", "инструмента", "инструментов");
+    }
   }
 
-  applyFilters();
+  function rebuildAll() {
+    buildCatalog();
+    applyFilters();
+    refreshCounts();
+  }
+
+  window.addEventListener("customchange", function () {
+    indexCustom();
+    syncMaps();
+    rebuildAll();
+  });
+
+  function indexCustom() {
+    const TOOLS = window.TOOLKIT.TOOLS;
+    const seen = {};
+    const dups = [];
+    TOOLS.forEach(function (t) {
+      if (seen[t.id]) dups.push(t);
+      seen[t.id] = true;
+    });
+    dups.forEach(function (t) {
+      const i = TOOLS.indexOf(t);
+      if (i >= 0) TOOLS.splice(i, 1);
+    });
+    TOOLS.forEach(function (t) { if (t.custom) indexTool(t); });
+  }
+
+  refreshCounts();
+  function boot() {
+    rebuildAll();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 0); });
+  } else {
+    setTimeout(boot, 0);
+  }
+
+  function flushFilters() {
+    if (filterTimer) { clearTimeout(filterTimer); filterTimer = 0; }
+    filterToken++;
+    const q = normalize(search.value);
+    const tokens = q ? q.split(" ") : [];
+    runFilter(q, tokens, Boolean(q) || activeCat !== "all");
+  }
+
+  window.APP = {
+    openTool: openTool, closeDialog: closeDialog, rebuildAll: rebuildAll,
+    refreshCounts: refreshCounts, applyFilters: applyFilters, flushFilters: flushFilters,
+    indexTool: indexTool,
+    getCards: function () { return cards; }
+  };
 })();
 </script>
 </body>
