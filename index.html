@@ -21062,6 +21062,115 @@ T("dn8-power-bank-hours", "Пауэрбанк: циклы", "Срок служб
 <script>(function () {
   "use strict";
   const G = window.GEN;
+  const N = window.TK.nf;
+
+  // 300 новых попарных конвертеров: 3×56 + 2×42 + 30 + 12 + 6 = 300.
+  const DIMS = [
+    ["hflux", "плотность теплового потока", [
+      ["ватт на квадратный метр поверхности", 1],
+      ["киловатт на квадратный метр поверхности", 1000],
+      ["мегаватт на квадратный метр", 1000000],
+      ["ватт на квадратный сантиметр", 10000],
+      ["ватт на квадратный миллиметр", 1000000],
+      ["калория в секунду на квадратный сантиметр", 41840],
+      ["килокалория в час на квадратный метр", 1.163],
+      ["BTU в час на квадратный фут", 3.15459]
+    ]],
+    ["jdens", "плотность электрического тока", [
+      ["ампер на квадратный метр", 1],
+      ["ампер на квадратный сантиметр", 10000],
+      ["ампер на квадратный миллиметр", 1000000],
+      ["миллиампер на квадратный метр", 0.001],
+      ["миллиампер на квадратный сантиметр", 10],
+      ["миллиампер на квадратный миллиметр", 1000],
+      ["килоампер на квадратный метр", 1000],
+      ["килоампер на квадратный сантиметр", 10000000]
+    ]],
+    ["qspec", "удельный электрический заряд", [
+      ["кулон на килограмм", 1],
+      ["кулон на грамм", 1000],
+      ["милликулон на килограмм", 0.001],
+      ["микрокулон на килограмм", 0.000001],
+      ["килокулон на килограмм", 1000],
+      ["ампер-час на килограмм", 3600],
+      ["миллиампер-час на килограмм", 3.6],
+      ["ампер-час на грамм", 3600000]
+    ]],
+    ["mheat", "молярная теплоёмкость", [
+      ["джоуль на моль-кельвин", 1],
+      ["килоджоуль на моль-кельвин", 1000],
+      ["калория на моль-кельвин", 4.184],
+      ["килокалория на моль-кельвин", 4184],
+      ["джоуль на моль-градус Цельсия", 1],
+      ["килоджоуль на моль-градус Цельсия", 1000],
+      ["эрг на моль-кельвин", 0.0000001]
+    ]],
+    ["vcharge", "объёмная плотность заряда", [
+      ["кулон на кубический метр", 1],
+      ["кулон на литр", 1000],
+      ["кулон на кубический сантиметр", 1000000],
+      ["милликулон на кубический метр", 0.001],
+      ["микрокулон на кубический метр", 0.000001],
+      ["килокулон на кубический метр", 1000],
+      ["ампер-секунда на кубический метр", 1]
+    ]],
+    ["pwvol", "объёмная плотность мощности", [
+      ["ватт на кубический метр", 1],
+      ["киловатт на кубический метр", 1000],
+      ["мегаватт на кубический метр", 1000000],
+      ["ватт на литр", 1000],
+      ["киловатт на литр", 1000000],
+      ["BTU в час на кубический фут", 10.349]
+    ]],
+    ["invlen", "обратная длина", [
+      ["обратный метр", 1],
+      ["обратный сантиметр", 100],
+      ["обратный миллиметр", 1000],
+      ["обратный фут", 3.28084]
+    ]],
+    ["therdiff", "температуропроводность", [
+      ["квадратный метр в секунду", 1],
+      ["квадратный сантиметр в секунду", 0.0001],
+      ["квадратный миллиметр в секунду", 0.000001]
+    ]]
+  ];
+
+  const rows = [];
+  DIMS.forEach(function (d) {
+    const code = d[0], name = d[1], units = d[2];
+    units.forEach(function (a, i) {
+      units.forEach(function (b, j) {
+        if (i === j) return;
+        rows.push([
+          "cw5-" + code + "-" + i + "-" + j,
+          a[0] + " → " + b[0],
+          "Перевод: " + name + " — " + a[0] + " в " + b[0],
+          [["v", "Количество, " + a[0], "1"]],
+          function (v) {
+            const res = v.v * a[1] / b[1];
+            return {
+              big: N(res, 6),
+              unit: b[0],
+              rows: [
+                ["В " + b[0], N(res, 6)],
+                ["Обратно", "1 " + b[0] + " = " + N(b[1] / a[1], 6) + " " + a[0]]
+              ],
+              hint: "Перевод величины «" + name + "» через базовую единицу."
+            };
+          },
+          "",
+          "перевод " + name + " " + a[0] + " в " + b[0] + " конвертер единиц " + code
+        ]);
+      });
+    });
+  });
+
+  G.calc("units", rows);
+})();
+</script>
+<script>(function () {
+  "use strict";
+  const G = window.GEN;
   const U = function (id, label, short, factor) {
     return {
       id: id, label: label, short: short,
@@ -38310,7 +38419,7 @@ var qrcode = function() {
   "use strict";
   // Ленточка «НОВОЕ» — только последняя партия; при следующем добавлении список заменяется.
   window.TOOLKIT = window.TOOLKIT || {};
-  window.TOOLKIT.NEW_IDS = ["mon-bond-price","mon-coupon-income","mon-shares-for-income","mon-deferred-cost","mon-car-sale-tax","mon-mortgage-deduction","mon-deposit-compare","x-sentence-types","x-paragraph-split","x-first-words","x-last-words","x-extract-times","x-extract-codes","x-fix-caps","x-html-list","c-color-luma","c-color-shade","c-mod11","c-sort-kv","c-json-keys","c-hex-rgba","c-humanize","b-wire-section","b-breaker","b-pipe-volume","b-tile-waste","b-wallpaper-strips","b-door-opening","b-window-glass","b-roof-angle","k-chicken-time","k-grill-time","k-steam-time","k-proof-time","k-chocolate-temp","k-smoothie","h-dehydration","h-salt-norm","h-caffeine-limit","h-protein-portion","t-weekends-month","t-first-weekday","t-last-workday","t-days-to-payday","e-gas-stove","e-clean-time","e-dish-water"];
+  window.TOOLKIT.NEW_IDS = ["mon-bond-price","mon-coupon-income","mon-shares-for-income","mon-deferred-cost","mon-car-sale-tax","mon-mortgage-deduction","mon-deposit-compare","x-sentence-types","x-paragraph-split","x-first-words","x-last-words","x-extract-times","x-extract-codes","x-fix-caps","x-html-list","c-color-luma","c-color-shade","c-mod11","c-sort-kv","c-json-keys","c-hex-rgba","c-humanize","b-wire-section","b-breaker","b-pipe-volume","b-tile-waste","b-wallpaper-strips","b-door-opening","b-window-glass","b-roof-angle","k-chicken-time","k-grill-time","k-steam-time","k-proof-time","k-chocolate-temp","k-smoothie","h-dehydration","h-salt-norm","h-caffeine-limit","h-protein-portion","t-weekends-month","t-first-weekday","t-last-workday","t-days-to-payday","e-gas-stove","e-clean-time","e-dish-water","cw5-hflux-0-1","cw5-hflux-0-2","cw5-hflux-0-3","cw5-hflux-0-4","cw5-hflux-0-5","cw5-hflux-0-6","cw5-hflux-0-7","cw5-hflux-1-0","cw5-hflux-1-2","cw5-hflux-1-3","cw5-hflux-1-4","cw5-hflux-1-5","cw5-hflux-1-6","cw5-hflux-1-7","cw5-hflux-2-0","cw5-hflux-2-1","cw5-hflux-2-3","cw5-hflux-2-4","cw5-hflux-2-5","cw5-hflux-2-6","cw5-hflux-2-7","cw5-hflux-3-0","cw5-hflux-3-1","cw5-hflux-3-2","cw5-hflux-3-4","cw5-hflux-3-5","cw5-hflux-3-6","cw5-hflux-3-7","cw5-hflux-4-0","cw5-hflux-4-1","cw5-hflux-4-2","cw5-hflux-4-3","cw5-hflux-4-5","cw5-hflux-4-6","cw5-hflux-4-7","cw5-hflux-5-0","cw5-hflux-5-1","cw5-hflux-5-2","cw5-hflux-5-3","cw5-hflux-5-4","cw5-hflux-5-6","cw5-hflux-5-7","cw5-hflux-6-0","cw5-hflux-6-1","cw5-hflux-6-2","cw5-hflux-6-3","cw5-hflux-6-4","cw5-hflux-6-5","cw5-hflux-6-7","cw5-hflux-7-0","cw5-hflux-7-1","cw5-hflux-7-2","cw5-hflux-7-3","cw5-hflux-7-4","cw5-hflux-7-5","cw5-hflux-7-6","cw5-jdens-0-1","cw5-jdens-0-2","cw5-jdens-0-3","cw5-jdens-0-4","cw5-jdens-0-5","cw5-jdens-0-6","cw5-jdens-0-7","cw5-jdens-1-0","cw5-jdens-1-2","cw5-jdens-1-3","cw5-jdens-1-4","cw5-jdens-1-5","cw5-jdens-1-6","cw5-jdens-1-7","cw5-jdens-2-0","cw5-jdens-2-1","cw5-jdens-2-3","cw5-jdens-2-4","cw5-jdens-2-5","cw5-jdens-2-6","cw5-jdens-2-7","cw5-jdens-3-0","cw5-jdens-3-1","cw5-jdens-3-2","cw5-jdens-3-4","cw5-jdens-3-5","cw5-jdens-3-6","cw5-jdens-3-7","cw5-jdens-4-0","cw5-jdens-4-1","cw5-jdens-4-2","cw5-jdens-4-3","cw5-jdens-4-5","cw5-jdens-4-6","cw5-jdens-4-7","cw5-jdens-5-0","cw5-jdens-5-1","cw5-jdens-5-2","cw5-jdens-5-3","cw5-jdens-5-4","cw5-jdens-5-6","cw5-jdens-5-7","cw5-jdens-6-0","cw5-jdens-6-1","cw5-jdens-6-2","cw5-jdens-6-3","cw5-jdens-6-4","cw5-jdens-6-5","cw5-jdens-6-7","cw5-jdens-7-0","cw5-jdens-7-1","cw5-jdens-7-2","cw5-jdens-7-3","cw5-jdens-7-4","cw5-jdens-7-5","cw5-jdens-7-6","cw5-qspec-0-1","cw5-qspec-0-2","cw5-qspec-0-3","cw5-qspec-0-4","cw5-qspec-0-5","cw5-qspec-0-6","cw5-qspec-0-7","cw5-qspec-1-0","cw5-qspec-1-2","cw5-qspec-1-3","cw5-qspec-1-4","cw5-qspec-1-5","cw5-qspec-1-6","cw5-qspec-1-7","cw5-qspec-2-0","cw5-qspec-2-1","cw5-qspec-2-3","cw5-qspec-2-4","cw5-qspec-2-5","cw5-qspec-2-6","cw5-qspec-2-7","cw5-qspec-3-0","cw5-qspec-3-1","cw5-qspec-3-2","cw5-qspec-3-4","cw5-qspec-3-5","cw5-qspec-3-6","cw5-qspec-3-7","cw5-qspec-4-0","cw5-qspec-4-1","cw5-qspec-4-2","cw5-qspec-4-3","cw5-qspec-4-5","cw5-qspec-4-6","cw5-qspec-4-7","cw5-qspec-5-0","cw5-qspec-5-1","cw5-qspec-5-2","cw5-qspec-5-3","cw5-qspec-5-4","cw5-qspec-5-6","cw5-qspec-5-7","cw5-qspec-6-0","cw5-qspec-6-1","cw5-qspec-6-2","cw5-qspec-6-3","cw5-qspec-6-4","cw5-qspec-6-5","cw5-qspec-6-7","cw5-qspec-7-0","cw5-qspec-7-1","cw5-qspec-7-2","cw5-qspec-7-3","cw5-qspec-7-4","cw5-qspec-7-5","cw5-qspec-7-6","cw5-mheat-0-1","cw5-mheat-0-2","cw5-mheat-0-3","cw5-mheat-0-4","cw5-mheat-0-5","cw5-mheat-0-6","cw5-mheat-1-0","cw5-mheat-1-2","cw5-mheat-1-3","cw5-mheat-1-4","cw5-mheat-1-5","cw5-mheat-1-6","cw5-mheat-2-0","cw5-mheat-2-1","cw5-mheat-2-3","cw5-mheat-2-4","cw5-mheat-2-5","cw5-mheat-2-6","cw5-mheat-3-0","cw5-mheat-3-1","cw5-mheat-3-2","cw5-mheat-3-4","cw5-mheat-3-5","cw5-mheat-3-6","cw5-mheat-4-0","cw5-mheat-4-1","cw5-mheat-4-2","cw5-mheat-4-3","cw5-mheat-4-5","cw5-mheat-4-6","cw5-mheat-5-0","cw5-mheat-5-1","cw5-mheat-5-2","cw5-mheat-5-3","cw5-mheat-5-4","cw5-mheat-5-6","cw5-mheat-6-0","cw5-mheat-6-1","cw5-mheat-6-2","cw5-mheat-6-3","cw5-mheat-6-4","cw5-mheat-6-5","cw5-vcharge-0-1","cw5-vcharge-0-2","cw5-vcharge-0-3","cw5-vcharge-0-4","cw5-vcharge-0-5","cw5-vcharge-0-6","cw5-vcharge-1-0","cw5-vcharge-1-2","cw5-vcharge-1-3","cw5-vcharge-1-4","cw5-vcharge-1-5","cw5-vcharge-1-6","cw5-vcharge-2-0","cw5-vcharge-2-1","cw5-vcharge-2-3","cw5-vcharge-2-4","cw5-vcharge-2-5","cw5-vcharge-2-6","cw5-vcharge-3-0","cw5-vcharge-3-1","cw5-vcharge-3-2","cw5-vcharge-3-4","cw5-vcharge-3-5","cw5-vcharge-3-6","cw5-vcharge-4-0","cw5-vcharge-4-1","cw5-vcharge-4-2","cw5-vcharge-4-3","cw5-vcharge-4-5","cw5-vcharge-4-6","cw5-vcharge-5-0","cw5-vcharge-5-1","cw5-vcharge-5-2","cw5-vcharge-5-3","cw5-vcharge-5-4","cw5-vcharge-5-6","cw5-vcharge-6-0","cw5-vcharge-6-1","cw5-vcharge-6-2","cw5-vcharge-6-3","cw5-vcharge-6-4","cw5-vcharge-6-5","cw5-pwvol-0-1","cw5-pwvol-0-2","cw5-pwvol-0-3","cw5-pwvol-0-4","cw5-pwvol-0-5","cw5-pwvol-1-0","cw5-pwvol-1-2","cw5-pwvol-1-3","cw5-pwvol-1-4","cw5-pwvol-1-5","cw5-pwvol-2-0","cw5-pwvol-2-1","cw5-pwvol-2-3","cw5-pwvol-2-4","cw5-pwvol-2-5","cw5-pwvol-3-0","cw5-pwvol-3-1","cw5-pwvol-3-2","cw5-pwvol-3-4","cw5-pwvol-3-5","cw5-pwvol-4-0","cw5-pwvol-4-1","cw5-pwvol-4-2","cw5-pwvol-4-3","cw5-pwvol-4-5","cw5-pwvol-5-0","cw5-pwvol-5-1","cw5-pwvol-5-2","cw5-pwvol-5-3","cw5-pwvol-5-4","cw5-invlen-0-1","cw5-invlen-0-2","cw5-invlen-0-3","cw5-invlen-1-0","cw5-invlen-1-2","cw5-invlen-1-3","cw5-invlen-2-0","cw5-invlen-2-1","cw5-invlen-2-3","cw5-invlen-3-0","cw5-invlen-3-1","cw5-invlen-3-2","cw5-therdiff-0-1","cw5-therdiff-0-2","cw5-therdiff-1-0","cw5-therdiff-1-2","cw5-therdiff-2-0","cw5-therdiff-2-1"];
 
   // Актуальная партия новых инструментов — категория «Новое».
   (function () {
